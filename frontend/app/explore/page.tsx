@@ -1,12 +1,19 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { MapPin } from "lucide-react"
-import PropertyCard from "@/components/property-card"
-import Image from "next/image"
+
+"use client";
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { MapPin } from "lucide-react";
+import PropertyCard from "@/components/property-card";
+import Image from "next/image";
+import dynamic from "next/dynamic";
+
+// Import the dynamic map component
+const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
 export default function ExplorePage() {
-  // Sample property data
+  // Sample property data with coordinates
   const properties = [
     {
       id: 1,
@@ -16,6 +23,8 @@ export default function ExplorePage() {
       bedrooms: 3,
       bathrooms: 2,
       sqft: 1400,
+      lat: 40.7064,
+      lon: -74.0087,
     },
     {
       id: 2,
@@ -25,6 +34,8 @@ export default function ExplorePage() {
       bedrooms: 2,
       bathrooms: 2,
       sqft: 1200,
+      lat: 40.7736,
+      lon: -73.9649,
     },
     {
       id: 3,
@@ -34,6 +45,8 @@ export default function ExplorePage() {
       bedrooms: 4,
       bathrooms: 3,
       sqft: 1800,
+      lat: 40.7648,
+      lon: -73.9734,
     },
     {
       id: 4,
@@ -43,86 +56,75 @@ export default function ExplorePage() {
       bedrooms: 5,
       bathrooms: 4,
       sqft: 2500,
+      lat: 40.7750,
+      lon: -73.9632,
     },
-  ]
+  ];
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredProperties, setFilteredProperties] = useState(properties);
+  
+  const handleSearch = () => {
+    const query = searchQuery.toLowerCase();
+    const filtered = properties.filter(property => property.title.toLowerCase().includes(query));
+    setFilteredProperties(filtered);
+  };
 
   return (
     <main className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-[#0d263b] mb-6">Explore Estates</h1>
+    <h1 className="text-3xl font-bold text-[#0d263b] mb-6">Explore Estates</h1>
 
-      <Tabs defaultValue="map" className="mb-8">
+    {/* Search Section */}
+    <div className="bg-white rounded-lg p-4 mb-6">
+      <div className="flex gap-2 mb-4">
+        <Input placeholder="Search location..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="flex-1" />
+        <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90" onClick={handleSearch}>Search</Button>
+      </div>
+    </div>
+
+    <Tabs defaultValue="map" className="mb-8">
         <TabsList className="w-full bg-white mb-6">
-          <TabsTrigger value="map" className="flex-1">
-            Map View
-          </TabsTrigger>
-          <TabsTrigger value="list" className="flex-1">
-            List View
-          </TabsTrigger>
+          <TabsTrigger value="map" className="flex-1">Map View</TabsTrigger>
+          <TabsTrigger value="list" className="flex-1">List View</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="map" className="mt-0">
-          <div className="bg-white rounded-lg p-4 mb-6">
-            <div className="flex gap-2 mb-4">
-              <Input placeholder="Search location..." className="flex-1" />
-              <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">Search</Button>
-            </div>
+      {/* Map Section */}
+      <TabsContent value="map" className="mt-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Map Section - Takes 2/3 of the space */}
+          <div className="lg:col-span-2 bg-white rounded-lg overflow-hidden h-[500px] relative">
+            <Map properties={filteredProperties} />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-lg overflow-hidden h-[500px] relative">
-              <div className="absolute inset-0 bg-[#ebf5ff] flex items-center justify-center">
-                <div className="text-center">
-                  <MapPin size={48} className="text-[#0061e0] mx-auto mb-2" />
-                  <p className="text-[#7c8893]">Interactive map would be displayed here</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-[#0d263b]">Properties</h2>
-              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-                {properties.slice(0, 3).map((property) => (
-                  <div
-                    key={property.id}
-                    className="bg-white rounded-lg p-3 flex gap-3 hover:shadow-md transition-shadow"
-                  >
-                    <div className="w-24 h-24 rounded-md overflow-hidden flex-shrink-0">
-                      <Image
-                        src="/placeholder.svg?height=96&width=96"
-                        alt={property.title}
-                        width={96}
-                        height={96}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium text-sm mb-1 truncate">{property.title}</h3>
-                      <div className="flex items-center text-[#7c8893] text-xs mb-1">
-                        <MapPin size={10} className="mr-1" />
-                        <span className="truncate">{property.location}</span>
-                      </div>
-                      <div className="text-[#f6363a] font-semibold text-sm">${property.price.toLocaleString()}</div>
-                      <div className="flex justify-between text-xs text-[#7c8893] mt-1">
-                        <span>{property.bedrooms} Beds</span>
-                        <span>{property.bathrooms} Baths</span>
-                        <span>{property.sqft} Sq Ft</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Property List Section - Takes 1/3 of the space */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-[#0d263b]">Properties</h2>
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+              {filteredProperties.length === 0 ? (
+                <p className="text-gray-500">No properties found.</p>
+              ) : (
+                filteredProperties.map((property) => (
+                  <PropertyCard key={property.id} {...property} />
+                ))
+              )}
             </div>
           </div>
-        </TabsContent>
+        </div>
+      </TabsContent>
 
-        <TabsContent value="list" className="mt-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {properties.map((property) => (
+      {/* List Section */}
+      <TabsContent value="list" className="mt-0">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProperties.length === 0 ? (
+            <p className="text-gray-500">No properties found.</p>
+          ) : (
+            filteredProperties.map((property) => (
               <PropertyCard key={property.id} {...property} />
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
+            ))
+          )}
+        </div>
+      </TabsContent>
+    </Tabs>
 
       {/* Amenities Section */}
       <section className="mb-8">

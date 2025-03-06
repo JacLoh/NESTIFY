@@ -1,11 +1,29 @@
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import PropertyCard from "@/components/property-card"
-import { Search, SlidersHorizontal } from "lucide-react"
+"use client";
+
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PropertyCard from "@/components/property-card";
+import { Search } from "lucide-react";
+
+interface Property {
+  id: number;
+  title: string;
+  location: string;
+  price: number;
+  bedrooms: number;
+  bathrooms: number;
+  sqft: number;
+}
 
 export default function DiscoverPage() {
-  // Sample property data
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBedrooms, setSelectedBedrooms] = useState<string>("any");
+  const [selectedBathrooms, setSelectedBathrooms] = useState<string>("any");
+  const [selectedPriceMin, setSelectedPriceMin] = useState<string>("");
+  const [selectedPriceMax, setSelectedPriceMax] = useState<string>("");
+
   const properties = [
     {
       id: 1,
@@ -81,36 +99,30 @@ export default function DiscoverPage() {
     },
   ]
 
+  const filteredProperties = properties.filter((property) => {
+    return (
+      (searchQuery === "" || property.title.toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (selectedBedrooms === "any" || property.bedrooms >= parseInt(selectedBedrooms)) &&
+      (selectedBathrooms === "any" || property.bathrooms >= parseInt(selectedBathrooms)) &&
+      (selectedPriceMin === "" || property.price >= parseInt(selectedPriceMin)) &&
+      (selectedPriceMax === "" || property.price <= parseInt(selectedPriceMax))
+    );
+  });
+
   return (
     <main className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold text-[#0d263b] mb-6">Discover Properties</h1>
 
-      {/* Search and Filter Section */}
       <div className="bg-white rounded-lg p-6 mb-8">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
-          <div className="flex-1">
-            <div className="relative">
-              <Input placeholder="Search by location, property name..." className="pl-10" />
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Select defaultValue="all">
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Property Type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="apartment">Apartment</SelectItem>
-                <SelectItem value="house">House</SelectItem>
-                <SelectItem value="condo">Condo</SelectItem>
-                <SelectItem value="villa">Villa</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant="outline" className="gap-2">
-              <SlidersHorizontal size={16} />
-              Filters
-            </Button>
+          <div className="flex-1 relative">
+            <Input
+              placeholder="Search by location, property name..."
+              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           </div>
         </div>
 
@@ -118,85 +130,47 @@ export default function DiscoverPage() {
           <div>
             <label className="text-sm font-medium mb-2 block">Price Range</label>
             <div className="flex items-center gap-4">
-              <Input placeholder="Min" type="number" className="w-full" />
+              <Input placeholder="Min" type="number" value={selectedPriceMin} onChange={(e) => setSelectedPriceMin(e.target.value)} className="w-full" />
               <span>-</span>
-              <Input placeholder="Max" type="number" className="w-full" />
+              <Input placeholder="Max" type="number" value={selectedPriceMax} onChange={(e) => setSelectedPriceMax(e.target.value)} className="w-full" />
             </div>
           </div>
           <div>
             <label className="text-sm font-medium mb-2 block">Bedrooms</label>
-            <Select defaultValue="any">
-              <SelectTrigger>
-                <SelectValue placeholder="Any" />
-              </SelectTrigger>
+            <Select defaultValue="any" onValueChange={setSelectedBedrooms}>
+              <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">Any</SelectItem>
                 <SelectItem value="1">1+</SelectItem>
                 <SelectItem value="2">2+</SelectItem>
                 <SelectItem value="3">3+</SelectItem>
                 <SelectItem value="4">4+</SelectItem>
-                <SelectItem value="5">5+</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
             <label className="text-sm font-medium mb-2 block">Bathrooms</label>
-            <Select defaultValue="any">
-              <SelectTrigger>
-                <SelectValue placeholder="Any" />
-              </SelectTrigger>
+            <Select defaultValue="any" onValueChange={setSelectedBathrooms}>
+              <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">Any</SelectItem>
                 <SelectItem value="1">1+</SelectItem>
                 <SelectItem value="2">2+</SelectItem>
                 <SelectItem value="3">3+</SelectItem>
-                <SelectItem value="4">4+</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <label className="text-sm font-medium mb-2 block">Property Status</label>
-            <Select defaultValue="all">
-              <SelectTrigger>
-                <SelectValue placeholder="All" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="sale">For Sale</SelectItem>
-                <SelectItem value="rent">For Rent</SelectItem>
-                <SelectItem value="sold">Sold</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-
-      {/* Results Section */}
-      <div className="mb-6 flex justify-between items-center">
-        <div className="text-[#7c8893]">
-          Showing <span className="font-medium">{properties.length}</span> properties
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm">Sort by:</span>
-          <Select defaultValue="newest">
-            <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Newest" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="newest">Newest</SelectItem>
-              <SelectItem value="price-asc">Price (Low to High)</SelectItem>
-              <SelectItem value="price-desc">Price (High to Low)</SelectItem>
-              <SelectItem value="size">Size</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {properties.map((property) => (
-          <PropertyCard key={property.id} {...property} />
-        ))}
+        {filteredProperties.length > 0 ? (
+          filteredProperties.map((property) => <PropertyCard key={property.id} {...property} />)
+        ) : (
+          <p className="text-center col-span-full">No properties found</p>
+        )}
       </div>
+
 
       {/* Pagination */}
       <div className="mt-8 flex justify-center">

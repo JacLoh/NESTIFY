@@ -1,7 +1,13 @@
+"use client"
+
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
+import dynamic from "next/dynamic";
+
+// Import the dynamic map component
+const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
 export default function ContactPage() {
   return (
@@ -80,14 +86,13 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-6 h-[250px] flex items-center justify-center">
-            <div className="text-center">
-              <MapPin size={32} className="text-[#0061e0] mx-auto mb-2" />
-              <p className="text-[#7c8893]">Map would be displayed here</p>
-            </div>
+          {/* Map Section */}
+          <div className="bg-white rounded-lg p-6 h-[250px] overflow-hidden">
+            <Map properties={[{ id: 1, title: "Our Office", location: "123 Property St, New York, NY 10001", lat: 40.7128, lon: -74.006 }]} />
+          </div>
           </div>
         </div>
-      </div>
+
 
       {/* FAQ Section */}
       <section className="bg-white rounded-lg p-6">
