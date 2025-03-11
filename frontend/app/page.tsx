@@ -104,29 +104,14 @@ export default function HomePage() {
       <section className="mb-12 bg-white rounded-lg p-8">
         <h2 className="text-2xl font-bold text-[#0d263b] mb-6">Managing Finances</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#f4f9ff] p-6 rounded-lg">
-            <h3 className="text-lg font-semibold mb-2">Mortgage Calculator</h3>
-            <p className="text-[#7c8893] mb-4">Estimate your monthly mortgage payments</p>
-            <Button variant="outline" className="w-full">
-              Calculate Now
-            </Button>
-          </div>
-          <div className="bg-[#f4f9ff] p-6 rounded-lg">
-            <h3 className="text-lg font-semibold mb-2">Affordability Calculator</h3>
-            <p className="text-[#7c8893] mb-4">Find out how much you can afford to borrow</p>
-            <Button variant="outline" className="w-full">
-              Check Affordability
-            </Button>
-          </div>
-          <div className="bg-[#f4f9ff] p-6 rounded-lg">
-            <h3 className="text-lg font-semibold mb-2">Financial Advice</h3>
-            <p className="text-[#7c8893] mb-4">Get expert advice on property financing</p>
-            <Button variant="outline" className="w-full">
-              Get Advice
-            </Button>
-          </div>
+          <Link href="/finance">
+            <h3 className="text-lg font-semibold mb-2">Finance Management</h3>
+            <p className="text-[#7c8893] mb-4">Manage your finances effectively</p>
+            <Button variant="outline" className="w-full">Go to Finance Management</Button>
+          </Link>
         </div>
       </section>
+
 
       {/* Featured Listings */}
       <section className="mb-12">
