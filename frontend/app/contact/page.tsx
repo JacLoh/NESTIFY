@@ -5,9 +5,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import dynamic from "next/dynamic";
+import React from "react"
 
 // Import the dynamic map component
-const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
+const Map = dynamic(() => import("../../components/map/Map"), { ssr: false });
 
 export default function ContactPage() {
   return (
@@ -88,7 +89,13 @@ export default function ContactPage() {
 
           {/* Map Section */}
           <div className="bg-white rounded-lg p-6 h-[250px] overflow-hidden">
-            <Map properties={[{ id: 1, title: "Our Office", location: "123 Property St, New York, NY 10001", lat: 40.7128, lon: -74.006 }]} />
+            <Map properties={[{
+              id: 1, title: "Our Office", location: "123 Property St, New York, NY 10001", lat: 40.7128, lon: -74.006,
+              price: 0,
+              bedrooms: 0,
+              bathrooms: 0,
+              sqft: 0
+            }]} />
           </div>
           </div>
         </div>

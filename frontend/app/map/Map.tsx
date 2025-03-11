@@ -2,6 +2,7 @@ import { MapContainer, TileLayer, Marker, Popup, Tooltip } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
+import React from "react";
 
 const customIcon = new L.Icon({
   iconUrl: "/app/map/map_marker.png", // Ensure this file exists in the correct directory
