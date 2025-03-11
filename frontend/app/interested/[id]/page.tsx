@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -8,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
+import emailjs from "emailjs-com"
 
 export default function InterestedPage({ params }: { params: { id: string } }) {
   // This would normally fetch the property data based on the ID
@@ -20,6 +24,134 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
     bathrooms: 2,
     sqft: 1400,
     imageUrl: "/placeholder.svg?height=200&width=400",
+  }
+
+  // Form state
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    interest: "buying",
+    timeframe: "1-3months",
+    financing: "pre-approved",
+    viewingMethod: "in-person",
+    contactMethod: "email",
+    message: "",
+    termsAccepted: false,
+  })
+
+  // Form validation state
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  // Handle input changes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { id, value, type, checked } = e.target as HTMLInputElement
+    setFormData((prev) => ({ ...prev, [id]: type === "checkbox" ? checked : value }))
+    
+    // Clear error for this field when user makes changes
+    if (errors[id]) {
+      setErrors((prev) => {
+        const newErrors = { ...prev }
+        delete newErrors[id]
+        return newErrors
+      })
+    }
+  }
+
+  // Handle radio button changes
+  const handleRadioChange = (id: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [id]: value }))
+  }
+
+  // Handle select changes
+  const handleSelectChange = (id: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [id]: value }))
+  }
+
+  // Validate form
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {}
+    
+    // Required fields
+    if (!formData.firstName.trim()) newErrors.firstName = "First name is required"
+    if (!formData.lastName.trim()) newErrors.lastName = "Last name is required"
+    
+    // Email validation
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required"
+    } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address"
+    }
+    
+    // Phone validation (making it required and accepting international formats)
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required"
+    } else if (!/^[+]?[\d\s\(\)\-]+$/.test(formData.phone)) {
+      newErrors.phone = "Please enter a valid phone number"
+    }
+    
+    // Terms acceptance
+    if (!formData.termsAccepted) {
+      newErrors.termsAccepted = "You must accept the terms and conditions"
+    }
+    
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  // Handle form submission
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    // Validate form before submission
+    if (!validateForm()) {
+      return
+    }
+
+    const emailParams = {
+      property_title: property.title,
+      property_location: property.location,
+      property_price: property.price.toLocaleString(),
+      property_bedrooms: property.bedrooms,
+      property_bathrooms: property.bathrooms,
+      property_sqft: property.sqft,
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      email: formData.email,
+      phone: formData.phone,
+      interest_type: formData.interest,
+      timeframe: formData.timeframe,
+      financing: formData.financing,
+      viewing_method: formData.viewingMethod,
+      contact_method: formData.contactMethod,
+      message: formData.message || "No additional message provided.",
+    };
+    console.log("Sending Email with Params:", emailParams);
+    emailjs
+      .send("service_u2x0cub", "template_duwkm0i", emailParams, "zqLKFB_nWS47-9iWE")
+      .then(() => {
+        alert("Your interest has been submitted successfully!");
+        console.log("email sucessfully sent")
+        // Reset form
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          phone: "",
+          interest: "buying",
+          timeframe: "1-3months",
+          financing: "pre-approved",
+          viewingMethod: "in-person",
+          contactMethod: "email",
+          message: "",
+          termsAccepted: false,
+        });
+      })
+      .catch((error) => {
+        console.error("Error sending email:", error);
+        alert("Failed to send your inquiry. Please try again.");
+      });
   }
 
   return (
@@ -64,34 +196,63 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
         <div className="lg:col-span-2">
           <div className="bg-white rounded-lg p-6">
             <h2 className="text-xl font-semibold text-[#0d263b] mb-4">Express Your Interest</h2>
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               {/* Personal Information */}
               <div>
                 <h3 className="font-medium mb-3">Personal Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="firstName" className="block text-sm font-medium mb-1">
-                      First Name
+                      First Name*
                     </label>
-                    <Input id="firstName" placeholder="John" />
+                    <Input 
+                      id="firstName" 
+                      placeholder="John" 
+                      value={formData.firstName} 
+                      onChange={handleChange}
+                      className={errors.firstName ? "border-red-500" : ""} 
+                    />
+                    {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
                   </div>
                   <div>
                     <label htmlFor="lastName" className="block text-sm font-medium mb-1">
-                      Last Name
+                      Last Name*
                     </label>
-                    <Input id="lastName" placeholder="Doe" />
+                    <Input 
+                      id="lastName" 
+                      placeholder="Doe" 
+                      value={formData.lastName} 
+                      onChange={handleChange}
+                      className={errors.lastName ? "border-red-500" : ""}  
+                    />
+                    {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
                   </div>
                   <div>
                     <label htmlFor="email" className="block text-sm font-medium mb-1">
-                      Email Address
+                      Email Address*
                     </label>
-                    <Input id="email" type="email" placeholder="john@example.com" />
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="john@example.com" 
+                      value={formData.email} 
+                      onChange={handleChange}
+                      className={errors.email ? "border-red-500" : ""} 
+                    />
+                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
                   </div>
                   <div>
                     <label htmlFor="phone" className="block text-sm font-medium mb-1">
-                      Phone Number
+                      Phone Number*
                     </label>
-                    <Input id="phone" placeholder="(555) 123-4567" />
+                    <Input 
+                      id="phone" 
+                      placeholder="+1 (555) 123-4567" 
+                      value={formData.phone} 
+                      onChange={handleChange}
+                      className={errors.phone ? "border-red-500" : ""} 
+                    />
+                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                   </div>
                 </div>
               </div>
@@ -102,19 +263,22 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium mb-1">I am interested in:</label>
-                    <RadioGroup defaultValue="buying">
+                    <RadioGroup 
+                      value={formData.interest} 
+                      onValueChange={(value) => handleRadioChange("interest", value)}
+                    >
                       <div className="flex space-x-6">
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="buying" id="buying" />
-                          <Label htmlFor="buying">Buying</Label>
+                          <RadioGroupItem value="buying" id="interest-buying" />
+                          <Label htmlFor="interest-buying">Buying</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="renting" id="renting" />
-                          <Label htmlFor="renting">Renting</Label>
+                          <RadioGroupItem value="renting" id="interest-renting" />
+                          <Label htmlFor="interest-renting">Renting</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="investing" id="investing" />
-                          <Label htmlFor="investing">Investing</Label>
+                          <RadioGroupItem value="investing" id="interest-investing" />
+                          <Label htmlFor="interest-investing">Investing</Label>
                         </div>
                       </div>
                     </RadioGroup>
@@ -124,8 +288,11 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                     <label htmlFor="timeframe" className="block text-sm font-medium mb-1">
                       Timeframe
                     </label>
-                    <Select defaultValue="1-3months">
-                      <SelectTrigger>
+                    <Select 
+                      value={formData.timeframe}
+                      onValueChange={(value) => handleSelectChange("timeframe", value)}
+                    >
+                      <SelectTrigger id="timeframe">
                         <SelectValue placeholder="Select timeframe" />
                       </SelectTrigger>
                       <SelectContent>
@@ -142,8 +309,11 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                     <label htmlFor="financing" className="block text-sm font-medium mb-1">
                       Financing Status
                     </label>
-                    <Select defaultValue="pre-approved">
-                      <SelectTrigger>
+                    <Select 
+                      value={formData.financing}
+                      onValueChange={(value) => handleSelectChange("financing", value)}
+                    >
+                      <SelectTrigger id="financing">
                         <SelectValue placeholder="Select status" />
                       </SelectTrigger>
                       <SelectContent>
@@ -163,6 +333,8 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                       id="message"
                       placeholder="Please share any specific questions or requirements you have about this property..."
                       rows={4}
+                      value={formData.message}
+                      onChange={handleChange}
                     />
                   </div>
                 </div>
@@ -174,19 +346,22 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium mb-1">Preferred viewing method:</label>
-                    <RadioGroup defaultValue="in-person">
+                    <RadioGroup 
+                      value={formData.viewingMethod}
+                      onValueChange={(value) => handleRadioChange("viewingMethod", value)}
+                    >
                       <div className="flex space-x-6">
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="in-person" id="in-person" />
-                          <Label htmlFor="in-person">In-person</Label>
+                          <RadioGroupItem value="in-person" id="viewing-in-person" />
+                          <Label htmlFor="viewing-in-person">In-person</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="virtual" id="virtual" />
-                          <Label htmlFor="virtual">Virtual tour</Label>
+                          <RadioGroupItem value="virtual" id="viewing-virtual" />
+                          <Label htmlFor="viewing-virtual">Virtual tour</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="both" id="both" />
-                          <Label htmlFor="both">Either</Label>
+                          <RadioGroupItem value="both" id="viewing-both" />
+                          <Label htmlFor="viewing-both">Either</Label>
                         </div>
                       </div>
                     </RadioGroup>
@@ -194,19 +369,22 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
 
                   <div>
                     <label className="block text-sm font-medium mb-1">Preferred contact method:</label>
-                    <RadioGroup defaultValue="email">
+                    <RadioGroup 
+                      value={formData.contactMethod}
+                      onValueChange={(value) => handleRadioChange("contactMethod", value)}
+                    >
                       <div className="flex space-x-6">
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="email" id="email-contact" />
-                          <Label htmlFor="email-contact">Email</Label>
+                          <RadioGroupItem value="email" id="contact-email" />
+                          <Label htmlFor="contact-email">Email</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="phone" id="phone-contact" />
-                          <Label htmlFor="phone-contact">Phone</Label>
+                          <RadioGroupItem value="phone" id="contact-phone" />
+                          <Label htmlFor="contact-phone">Phone</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="text" id="text-contact" />
-                          <Label htmlFor="text-contact">Text</Label>
+                          <RadioGroupItem value="text" id="contact-text" />
+                          <Label htmlFor="contact-text">Text</Label>
                         </div>
                       </div>
                     </RadioGroup>
@@ -217,13 +395,20 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
               {/* Terms and Submit */}
               <div className="space-y-4">
                 <div className="flex items-start space-x-2">
-                  <Checkbox id="terms" />
+                  <Checkbox 
+                    id="termsAccepted" 
+                    checked={formData.termsAccepted}
+                    onCheckedChange={(checked) => 
+                      setFormData(prev => ({ ...prev, termsAccepted: checked === true }))
+                    }
+                    className={errors.termsAccepted ? "border-red-500" : ""}
+                  />
                   <div className="grid gap-1.5 leading-none">
                     <label
-                      htmlFor="terms"
+                      htmlFor="termsAccepted"
                       className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
-                      I agree to the terms and conditions
+                      I agree to the terms and conditions*
                     </label>
                     <p className="text-sm text-muted-foreground">
                       By submitting this form, you agree to our{" "}
@@ -236,10 +421,11 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
                       </Link>
                       .
                     </p>
+                    {errors.termsAccepted && <p className="text-red-500 text-xs">{errors.termsAccepted}</p>}
                   </div>
                 </div>
 
-                <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90 w-full">Submit Interest</Button>
+                <Button type="submit" className="bg-[#0061e0] hover:bg-[#0061e0]/90 w-full">Submit Interest</Button>
               </div>
             </form>
           </div>
@@ -248,4 +434,3 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
     </main>
   )
 }
-
