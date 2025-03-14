@@ -45,6 +45,9 @@ export default function HomePage() {
           <Link href="/explore">
             <Button variant="outline">Explore Estates</Button>
           </Link>
+          <Link href="/bookmarked">
+            <Button variant="outline">Bookmarked Properties</Button>
+          </Link>
         </div>
       </section>
 
