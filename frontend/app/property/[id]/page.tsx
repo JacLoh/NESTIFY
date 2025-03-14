@@ -1,11 +1,18 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Heart, Share2, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PropertyCard from "@/components/property-card"
+import React from "react";
 
 export default function PropertyDetailPage({ params }: { params: { id: string } }) {
+
+  const router = useRouter();
+
   // This would normally fetch the property data based on the ID
   const property = {
     id: params.id,
@@ -18,6 +25,31 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
     description:
       "Beautiful apartment in the heart of New York. This spacious 3-bedroom, 2-bathroom apartment features hardwood floors, stainless steel appliances, and large windows with plenty of natural light.",
   }
+
+  const [favorites, setFavorites] = useState<any[]>([]);
+
+  useEffect(() => {
+    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+    setFavorites(storedFavorites);
+  }, []);
+
+  const isFavorited = favorites.some((fav) => fav.id === property.id);
+
+  const toggleFavorite = () => {
+    setFavorites((prevFavorites) => {
+      let updatedFavorites;
+      if (isFavorited) {
+        // Remove from favorites
+        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property.id);
+      } else {
+        // Add to favorites
+        updatedFavorites = [...prevFavorites, property];
+      }
+      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
+      return updatedFavorites;
+    });
+  };
+
 
   // Sample similar properties
   const similarProperties = [
@@ -94,14 +126,21 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
             height={400}
             className="w-full object-cover rounded-lg"
           />
+
+          {/* Favorite Button */}
           <div className="absolute top-4 right-4 flex space-x-2">
-            <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
-              <Heart size={20} />
+            <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+              <Heart size={20} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"}  />
             </Button>
             <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
               <Share2 size={20} />
             </Button>
           </div>
+
+          <div className="absolute top-4 right-4 flex space-x-2">
+            
+          </div>
+
         </div>
 
         {/* Property Stats */}
@@ -268,6 +307,17 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
             </div>
           </div>
         </section>
+
+        {/* Bookmarked Properties Button */}
+        {favorites.length > 0 && (
+          <button
+            onClick={() => router.push("/bookmarked")}
+            className="bg-[#0061e0] text-white px-4 py-2 mt-4 rounded"
+          >
+            View Bookmarked Properties
+          </button>
+        )}
+
       </main>
     </div>
   )
