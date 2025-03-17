@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PropertyCard from "@/components/property-card"
 import { Home, Building, Landmark } from "lucide-react"
+import React from "react"
 
 export default function HomePage() {
   return (
@@ -43,6 +44,9 @@ export default function HomePage() {
           </Link>
           <Link href="/explore">
             <Button variant="outline">Explore Estates</Button>
+          </Link>
+          <Link href="/bookmarked">
+            <Button variant="outline">Bookmarked Properties</Button>
           </Link>
         </div>
       </section>

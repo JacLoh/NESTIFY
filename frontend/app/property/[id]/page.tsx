@@ -1,12 +1,20 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Heart, Share2, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PropertyCard from "@/components/property-card"
+import React from "react";
+import { motion } from "framer-motion";
+
 
 export default function PropertyDetailPage({ params }: { params: { id: string } }) {
-  // This would normally fetch the property data based on the ID
+
+  const router = useRouter();
+
   const property = {
     id: params.id,
     title: "Pearl St, 98, 121 Pearl St, Apt 4",
@@ -19,7 +27,35 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
       "Beautiful apartment in the heart of New York. This spacious 3-bedroom, 2-bathroom apartment features hardwood floors, stainless steel appliances, and large windows with plenty of natural light.",
   }
 
-  // Sample similar properties
+
+  const [favorites, setFavorites] = useState<any[]>([]);
+
+  useEffect(() => {
+    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+    setFavorites(storedFavorites);
+  }, []);
+
+  const isFavorited = favorites.some((fav) => fav.id === property.id);
+
+  const toggleFavorite = () => {
+    setFavorites((prevFavorites) => {
+      let updatedFavorites;
+      if (isFavorited) {
+        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property.id);
+      } else {
+        updatedFavorites = [...prevFavorites, property];
+      }
+      
+      localStorage.setItem("favorites", JSON.stringify(updatedFavorites)); // ✅ Update localStorage
+      return updatedFavorites;
+    });
+  };
+
+  const removeAllFavorites = () => {
+    setFavorites([]); 
+    localStorage.removeItem("favorites"); 
+  };
+
   const similarProperties = [
     {
       id: 2,
@@ -94,14 +130,23 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
             height={400}
             className="w-full object-cover rounded-lg"
           />
+
+          {/* Favorite and Share Button */}
           <div className="absolute top-4 right-4 flex space-x-2">
-            <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
-              <Heart size={20} />
-            </Button>
+          <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+            <motion.div whileTap={{ scale: 1.2 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Heart size={20} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"}/>
+            </motion.div>
+          </Button>
             <Button size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
               <Share2 size={20} />
             </Button>
           </div>
+
+          <div className="absolute top-4 right-4 flex space-x-2">
+            
+          </div>
+
         </div>
 
         {/* Property Stats */}
@@ -158,9 +203,16 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
                 </ul>
               </div>
             </div>
+            <div className="flex gap-4">
             <Link href={`/interested/${property.id}`}>
               <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">I'm Interested</Button>
             </Link>
+
+            <Link href="/bookmarked">
+              <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90" >Bookmarked Properties</Button>
+            </Link>
+            </div>
+
           </TabsContent>
           <TabsContent value="amenities" className="bg-white p-6 rounded-lg">
             <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Amenities</h2>
@@ -268,6 +320,17 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
             </div>
           </div>
         </section>
+
+        {/* Bookmarked Properties Button
+        {favorites.length > 0 && (
+          <button
+            onClick={() => router.push("/bookmarked")}
+            className="bg-[#0061e0] text-white px-4 py-2 mt-4 rounded"
+          >
+            View Bookmarked Properties
+          </button>
+        )} */}
+
       </main>
     </div>
   )
