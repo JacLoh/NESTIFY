@@ -22,6 +22,9 @@ export default function Header() {
         <Link href="/contact" className="text-sm font-medium hover:text-primary">
           Contact Us
         </Link>
+        <Link href ="/review" className="text-sm font-medium hover:text-primary">
+          Reviews
+        </Link>
       </nav>
       <div className="flex items-center">
         <span className="bg-[#fb9559] text-white text-xs px-2 py-0.5 rounded mr-4">BETA</span>

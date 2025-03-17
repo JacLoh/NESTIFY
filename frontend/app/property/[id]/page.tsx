@@ -56,6 +56,10 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
     localStorage.removeItem("favorites"); 
   };
 
+  const handlereaction = (reaction: string) => {
+    router.push(`/submit_review?reaction=${reaction}&propertyId=${property.id}`);
+  };
+
   const similarProperties = [
     {
       id: 2,
@@ -300,36 +304,51 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
         <section className="bg-[#ebf5ff] p-6 rounded-lg">
           <h2 className="text-xl font-semibold mb-4 text-center text-[#0d263b]">Voice of Residents</h2>
           <div className="flex justify-center space-x-8 mt-6">
-            <div className="flex flex-col items-center">
+
+            <button onClick={() => handlereaction("like")} className="flex flex-col items-center">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
                 <span className="text-[#0061e0]">👍</span>
               </div>
               <span className="text-sm text-[#7c8893]">Like</span>
-            </div>
-            <div className="flex flex-col items-center">
+            </button>
+
+            <button onClick={() => handlereaction("neutral")} className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
+                <span className="text-[#0061e0]">😐</span>
+              </div>
+              <span className="text-sm text-[#7c8893]">Neutral</span>
+            </button>
+
+            <button onClick={() => handlereaction("dislike")} className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
+                <span className="text-[#0061e0]">👎</span>
+              </div>
+              <span className="text-sm text-[#7c8893]">Dislike</span>
+            </button>
+
+            {/* <div className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
+                <span className="text-[#0061e0]">👍</span>
+              </div>
+              <span className="text-sm text-[#7c8893]">Like</span>
+            </div> */}
+
+            {/* <div className="flex flex-col items-center">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
                 <span className="text-[#0061e0]">😐</span>
               </div>
               <span className="text-sm text-[#7c8893]">Neutral</span>
             </div>
+
             <div className="flex flex-col items-center">
               <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center mb-2">
                 <span className="text-[#0061e0]">👎</span>
               </div>
               <span className="text-sm text-[#7c8893]">Dislike</span>
-            </div>
+            </div> */}
+
           </div>
         </section>
-
-        {/* Bookmarked Properties Button
-        {favorites.length > 0 && (
-          <button
-            onClick={() => router.push("/bookmarked")}
-            className="bg-[#0061e0] text-white px-4 py-2 mt-4 rounded"
-          >
-            View Bookmarked Properties
-          </button>
-        )} */}
 
       </main>
     </div>
