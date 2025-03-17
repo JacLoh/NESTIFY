@@ -10,7 +10,7 @@ import React from "react"
 import emailjs from "emailjs-com";
 
 // Import the dynamic map component
-const Map = dynamic(() => import("../../components/map/Map"), { ssr: false });
+const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
 export default function ContactPage() {
   // Initialize EmailJS
@@ -206,7 +206,22 @@ export default function ContactPage() {
               bathrooms: 0,
               sqft: 0
             }]} />
-            <Map properties={[{ id: 1, title: "Our Office", location: "123 Property St, New York, NY 10001",lat: 40.7128, lon: -74.006 }]} />
+            <Map 
+  properties={[
+    { 
+      id: 1, 
+      title: "Our Office", 
+      location: "123 Property St, New York, NY 10001",
+      lat: 40.7128, 
+      lon: -74.006, 
+      price: 500000,      
+      bedrooms: 3,         
+      bathrooms: 2,        
+      sqft: 1200         
+    }
+  ]} 
+/>
+
           </div>
           </div>
         </div>
