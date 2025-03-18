@@ -8,6 +8,7 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
 
 ## Guide to setting Up environment variables (.env) with your credentials:
 
+- Run in powershell (windows) in the backend directory:
 - .env file has been hidden for security.
 - Run:
   cp .env.example .env
@@ -15,11 +16,11 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
 
 ## Create database:
 
-- Run in powershell:
+- Run in powershell (windows) in the backend directory:
   mysql -u root -p
   CREATE DATABASE real_estate;
 - Run:
-  mysql -u root -p real_estate < src/real_estate_dump.sql
+  mysql -u root -p real_estate < database_backup.sql
 
 ## Setting Up the Database
 
@@ -31,11 +32,11 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
 2. **Create a new database in MySQL.**  
    Open your MySQL terminal and run:
 
-   CREATE DATABASE real_estate_db;
+   CREATE DATABASE real_estate;
 
 3. Import the database_backup.sql file.
-   Run the following command in your terminal:
-   mysql -u root -p real_estate_db < backend/database_backup.sql
+   Run the following command in your powershell/cmd in the backend terminal:
+   mysql -u root -p real_estate < database_backup.sql
 
 Replace root with your MySQL username.
 Enter your MySQL password when prompted.
