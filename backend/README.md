@@ -11,7 +11,7 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
 - .env file has been hidden for security.
 - Run:
   cp .env.example .env
-  nano .env # Edit the file with your actual credentials
+  notepad .env # Edit the file with your actual credentials
 
 ## Create database:
 
@@ -19,7 +19,7 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
   mysql -u root -p
   CREATE DATABASE real_estate;
 - Run:
-  mysql -u root -p real_estate < database/real_estate_dump.sql
+  mysql -u root -p real_estate < src/real_estate_dump.sql
 
 ## Setting Up the Database
 
@@ -31,10 +31,7 @@ Uses Express.js, MySQL, JWT, and bcrypt for security
 2. **Create a new database in MySQL.**  
    Open your MySQL terminal and run:
 
-   ```sh
    CREATE DATABASE real_estate_db;
-
-   ```
 
 3. Import the database_backup.sql file.
    Run the following command in your terminal:
