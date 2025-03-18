@@ -4,21 +4,21 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import dynamic from "next/dynamic";
-import React from "react";
+import React from "react"
 import emailjs from "emailjs-com";
 
 // Import the dynamic map component
 const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
 export default function ContactPage() {
-  // EmailJS Initialization
+  // Initialize EmailJS
   useEffect(() => {
     emailjs.init("zqLKFB_nWS47-9iWE"); // Your EmailJS Public Key
   }, []);
 
-  // Form State
+  // State to store form data
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -26,14 +26,15 @@ export default function ContactPage() {
     message: "",
   });
 
+  // State for form errors
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Handle Input Changes
+  // Handle input changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
 
-    // Clear field error if user starts typing
+    // Clear the error for the field when user starts typing
     if (errors[id]) {
       setErrors((prev) => {
         const newErrors = { ...prev };
@@ -43,7 +44,7 @@ export default function ContactPage() {
     }
   };
 
-  // Validate Form Inputs
+  // Validate form before sending
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
@@ -60,7 +61,7 @@ export default function ContactPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Handle Form Submission
+  // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log("📩 Form submission started...");
@@ -85,23 +86,13 @@ export default function ContactPage() {
         console.log("✅ Email sent successfully:", response);
         alert("Your message has been sent successfully!");
 
-        // Reset Form
+        // Reset form
         setFormData({ name: "", email: "", subject: "", message: "" });
       })
       .catch((error) => {
         console.error("🚨 Error sending email:", error);
         alert("Failed to send your message. Please try again.");
       });
-  };
-
-  // Office Information
-  const officeLocation = {
-    id: 1,
-    title: "Our Office",
-    location: "123 Property St, New York, NY 10001",
-    price: null,
-    lat: 40.7128,
-    lon: -74.006,
   };
 
   return (
@@ -118,14 +109,27 @@ export default function ContactPage() {
                 <label htmlFor="name" className="block text-sm font-medium mb-1">
                   Your Name*
                 </label>
-                <Input id="name" placeholder="John Doe" value={formData.name} onChange={handleChange} className={errors.name ? "border-red-500" : ""} />
+                <Input
+                  id="name"
+                  placeholder="John Doe"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className={errors.name ? "border-red-500" : ""}
+                />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium mb-1">
                   Email Address*
                 </label>
-                <Input id="email" type="email" placeholder="john@example.com" value={formData.email} onChange={handleChange} className={errors.email ? "border-red-500" : ""} />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="john@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={errors.email ? "border-red-500" : ""}
+                />
                 {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
               </div>
             </div>
@@ -133,14 +137,27 @@ export default function ContactPage() {
               <label htmlFor="subject" className="block text-sm font-medium mb-1">
                 Subject*
               </label>
-              <Input id="subject" placeholder="How can we help you?" value={formData.subject} onChange={handleChange} className={errors.subject ? "border-red-500" : ""} />
+              <Input
+                id="subject"
+                placeholder="How can we help you?"
+                value={formData.subject}
+                onChange={handleChange}
+                className={errors.subject ? "border-red-500" : ""}
+              />
               {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
             </div>
             <div>
               <label htmlFor="message" className="block text-sm font-medium mb-1">
                 Message*
               </label>
-              <Textarea id="message" placeholder="Your message here..." rows={5} value={formData.message} onChange={handleChange} className={errors.message ? "border-red-500" : ""} />
+              <Textarea
+                id="message"
+                placeholder="Your message here..."
+                rows={5}
+                value={formData.message}
+                onChange={handleChange}
+                className={errors.message ? "border-red-500" : ""}
+              />
               {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
             </div>
             <Button type="submit" className="bg-[#0061e0] hover:bg-[#0061e0]/90 w-full">
@@ -149,7 +166,7 @@ export default function ContactPage() {
           </form>
         </div>
 
-        {/* Contact Information & Map */}
+        {/* Contact Information */}
         <div>
           <div className="bg-white rounded-lg p-6 mb-6">
             <h2 className="text-xl font-semibold text-[#0d263b] mb-4">Contact Information</h2>
@@ -158,7 +175,7 @@ export default function ContactPage() {
                 <MapPin className="w-5 h-5 text-[#0061e0] mt-0.5 mr-3" />
                 <div>
                   <h3 className="font-medium">Address</h3>
-                  <p className="text-[#7c8893]">{officeLocation.location}</p>
+                  <p className="text-[#7c8893]">123 Property St, New York, NY 10001</p>
                 </div>
               </div>
               <div className="flex items-start">
@@ -178,13 +195,36 @@ export default function ContactPage() {
             </div>
           </div>
 
+
+    
           {/* Map Section */}
           <div className="bg-white rounded-lg p-6 h-[250px] overflow-hidden">
-            {/* <Map properties={[officeLocation]} amenities={[]} /> */}
+            <Map properties={[{
+              id: 1, title: "Our Office", location: "123 Property St, New York, NY 10001", lat: 40.7128, lon: -74.006,
+              price: 0,
+              bedrooms: 0,
+              bathrooms: 0,
+              sqft: 0
+            }]} />
+            <Map 
+  properties={[
+    { 
+      id: 1, 
+      title: "Our Office", 
+      location: "123 Property St, New York, NY 10001",
+      lat: 40.7128, 
+      lon: -74.006, 
+      price: 500000,      
+      bedrooms: 3,         
+      bathrooms: 2,        
+      sqft: 1200         
+    }
+  ]} 
+/>
+
+          </div>
           </div>
         </div>
-      </div>
-    
 
 
       {/* FAQ Section */}
