@@ -61,7 +61,9 @@ Enter your MySQL password when prompted.
     DESCRIBE properties;
 4.  To view data from the 'properties' attribute in the sql table enter in sql terminal:
     SELECT \* FROM properties;
-5.  To add a sample data into the attribute 'properties' (sample data given below)
+5.  To show tables in the database, enter in sql terminal:
+    SHOW TABLES;
+6.  To add a sample data into the attribute 'properties' (sample data given below)
     Enter (in sql terminal):
 
 INSERT INTO properties (title, location, price, description, image_url, type)
