@@ -46,3 +46,24 @@ Enter your MySQL password when prompted.
 - Run:
   npm run dev # for development mode using nodemon
   node server.js # to run the app
+
+## Navigating the database (Only after the database has been created and the schema has been imported from the database_backup.sql file. Instructions above if not done)
+
+1.  open SQL terminal
+    In powershell(windows)/cmd enter:
+    mysql -u root -p
+2.  Verify that real_estate database has been added to your SQL:
+    In SQL terminal enter in sql terminal:
+    SHOW DATABASES;
+    (make sure you see real_estate)
+3.  To view the attributes in real_estate table enter in sql terminal:
+    USE real_estate;
+    DESCRIBE properties;
+4.  To view data from the 'properties' attribute in the sql table enter in sql terminal:
+    SELECT \* FROM properties;
+5.  To add a sample data into the attribute 'properties' (sample data given below)
+    Enter (in sql terminal):
+
+INSERT INTO properties (title, location, price, description, image_url, type)
+VALUES
+("Luxury Condo", "123 Main St, New York, NY", 750000.00, "A luxury condo with city views.", "https://example.com/image.jpg", "Condo");
