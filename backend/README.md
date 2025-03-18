@@ -69,3 +69,44 @@ Enter your MySQL password when prompted.
 INSERT INTO properties (title, location, price, description, image_url, type)
 VALUES
 ("Luxury Condo", "123 Main St, New York, NY", 750000.00, "A luxury condo with city views.", "https://example.com/image.jpg", "Condo");
+
+#Structure of backend:
+config/ - Configuration Files
+db.js Database connection file (connects to MySQL).
+
+Middleware/ - Middleware for Authentication & Security
+authMiddleware.js Protects routes (ensures users are logged in).
+
+models/ - Database Models (Table Structure)
+userModel.js Handles user-related database queries.
+propertyModel.js Handles property-related database queries.
+bookmarkModel.js Handles bookmarks (saved properties).
+adminModel.js Manages admin-related queries.
+
+routes/ - Defines API Endpoints
+authRoutes.js Defines login & register API routes.
+propertyRoutes.js Routes for adding/viewing properties.
+bookmarkRoutes.js Routes for saving & viewing bookmarks.
+adminRoutes.js Routes for admin functionality.
+
+controllers/ - Handles API Logic
+authController.js Handles login & registration logic.
+propertyController.js Manages property-related logic.
+bookmarkController.js Handles adding/removing bookmarks.
+adminController.js Controls admin-related actions.
+
+server.js - Main Entry Point
+server.js Starts the Express.js server.
+
+Root Files
+.env Stores environment variables (e.g., DB credentials, JWT secret).
+package.json Defines dependencies & scripts.
+
+Summary
+config/ → Database connection (db.js).
+middleware/ → Authentication (authMiddleware.js).
+models/ → SQL queries (userModel.js, propertyModel.js).
+routes/ → Defines API endpoints (authRoutes.js, propertyRoutes.js).
+controllers/ → Handles API logic (authController.js, propertyController.js).
+server.js → Starts the Express.js backend.
+.env → Stores database credentials & secrets.
