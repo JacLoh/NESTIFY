@@ -17,7 +17,6 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null); // Store userId if needed
 
-  // Fetch property data dynamically
   useEffect(() => {
     axios.get(`/api/properties/${params.id}`)
       .then(response => {
@@ -29,21 +28,19 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
         setLoading(false);
       });
 
-    // Optionally, you can also get the userId from somewhere (e.g., session storage, localStorage, or a logged-in user's session)
     const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
     setFavorites(storedFavorites);
 
-    // If you want to fetch the user's bookmarked properties, you can call the API here.
     if (userId) {
       axios.get(`/api/bookmarks/${userId}`)
         .then(response => {
-          setFavorites(response.data); // Update the favorites state with the bookmarked properties
+          setFavorites(response.data); 
         })
         .catch(error => {
           console.error("Error fetching bookmarked properties:", error);
         });
     }
-  }, [params.id, userId]); // You can add userId to the dependency array if you're dynamically fetching bookmarks
+  }, [params.id, userId]); 
 
   if (loading) {
     return <div className="text-center py-10">Loading property details...</div>;
@@ -67,7 +64,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
       return updatedFavorites;
     });
 
-    // Optionally update the server if needed, for instance via the bookmarks API
+
     if (userId) {
       axios.post(`/api/bookmarks/${userId}`, { propertyId: property.id, action: isFavorited ? "remove" : "add" })
         .then(response => {
@@ -117,17 +114,20 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
 
         <div className="grid grid-cols-3 gap-4 mb-8">
           <div className="bg-white p-4 rounded-lg text-center">
-            <div className="text-xl font-bold text-[#0d263b]">{property.bedrooms}</div>
-            <div className="text-sm text-[#7c8893]">Bedrooms</div>
+            <div className="text-xl font-bold text-[#0d263b]">{property.type}</div>
+            <div className="text-sm text-[#7c8893]">Type</div>
           </div>
           <div className="bg-white p-4 rounded-lg text-center">
-            <div className="text-xl font-bold text-[#0d263b]">{property.bathrooms}</div>
-            <div className="text-sm text-[#7c8893]">Bathrooms</div>
+            <div className="text-xl font-bold text-[#0d263b]">{property.town}</div>
+            <div className="text-sm text-[#7c8893]">Town</div>
           </div>
           <div className="bg-white p-4 rounded-lg text-center">
-            <div className="text-xl font-bold text-[#0d263b]">{property.sqft}</div>
-            <div className="text-sm text-[#7c8893]">Sq Ft</div>
-          </div>
+            <img
+                  src={property.image_url}
+                  className="w-full h-40 object-cover rounded-lg"
+                />
+           </div>
+
         </div>
 
         <Tabs defaultValue="details" className="mb-8">

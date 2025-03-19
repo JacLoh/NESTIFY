@@ -4,31 +4,31 @@ import { MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface PropertyCardProps {
-  id: string | number
-  title: string
-  location: string
-  price: number
-  bedrooms: number
-  bathrooms: number
-  sqft: number
-  imageUrl?: string
+  id: string |  number;
+  title: string;
+  location: string;
+  town: string;
+  price: number;
+  description: string;
+  image_url: string;
+  type: string;
 }
 
 export default function PropertyCard({
   id,
   title,
   location,
+  town,
   price,
-  bedrooms,
-  bathrooms,
-  sqft,
-  imageUrl = "/placeholder.svg?height=160&width=280",
+  description,
+  image_url,
+  type,
 }: PropertyCardProps) {
   return (
     <div className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
       <div className="relative h-40">
         <Image
-          src={imageUrl || "/placeholder.svg"}
+          src={image_url || "/placeholder.svg"}
           alt={title}
           width={280}
           height={160}
@@ -45,9 +45,9 @@ export default function PropertyCard({
           <div className="text-[#f6363a] font-semibold">${price.toLocaleString()}</div>
         </div>
         <div className="flex justify-between text-xs text-[#7c8893] mb-3">
-          <div>{bedrooms} Beds</div>
-          <div>{bathrooms} Baths</div>
-          <div>{sqft} Sq Ft</div>
+          <div>{town} Town</div>
+          <div>{type} Type</div>
+          <div>{description} Description</div>
         </div>
         <div className="flex justify-between items-center">
           <Link href={`/property/${id}`}>

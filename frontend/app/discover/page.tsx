@@ -17,30 +17,47 @@ interface Property {
   id: number;
   title: string;
   location: string;
+  town: string;
   price: number;
-  bedrooms: number;
-  bathrooms: number;
-  sqft: number;
+  description: string;
+  image_url: string;
+  type: string;
 }
 
 export default function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedBedrooms, setSelectedBedrooms] = useState<string>("any");
-  const [selectedBathrooms, setSelectedBathrooms] = useState<string>("any");
+  const [selectedTown, setSelectedTown] = useState<string>("any");
+  const [selectedType, setSelectedType] = useState<string>("any");
   const [selectedPriceMin, setSelectedPriceMin] = useState<string>("");
   const [selectedPriceMax, setSelectedPriceMax] = useState<string>("");
   const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Fetch properties from the API (replace with actual API call)
   useEffect(() => {
     const fetchProperties = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        // Replace with your actual API endpoint
-        const response = await fetch("/api/properties");
+        const response = await fetch("http://localhost:5000/api/properties");
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
         const data = await response.json();
-        setProperties(data);
+        console.log("Fetched properties:", data);
+
+        if (Array.isArray(data)) {
+          setProperties(data);
+        } else {
+          throw new Error("Invalid response format");
+        }
       } catch (error) {
         console.error("Error fetching properties:", error);
+        setError("Failed to load properties. Please try again.");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -50,11 +67,11 @@ export default function DiscoverPage() {
   const filteredProperties = properties.filter((property) => {
     return (
       (searchQuery === "" ||
-        property.title.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (selectedBedrooms === "any" ||
-        property.bedrooms >= parseInt(selectedBedrooms)) &&
-      (selectedBathrooms === "any" ||
-        property.bathrooms >= parseInt(selectedBathrooms)) &&
+        property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (selectedTown === "any" ||
+        property.town.toLowerCase().includes(selectedTown.toLowerCase())) &&
+      (selectedType === "any" || property.type === selectedType) &&
       (selectedPriceMin === "" ||
         property.price >= parseInt(selectedPriceMin)) &&
       (selectedPriceMax === "" || property.price <= parseInt(selectedPriceMax))
@@ -103,47 +120,65 @@ export default function DiscoverPage() {
               />
             </div>
           </div>
+
           <div>
-            <label className="text-sm font-medium mb-2 block">Bedrooms</label>
-            <Select defaultValue="any" onValueChange={setSelectedBedrooms}>
+            <label className="text-sm font-medium mb-2 block">Town</label>
+            <Select defaultValue="any" onValueChange={setSelectedTown}>
               <SelectTrigger>
                 <SelectValue placeholder="Any" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="1">1+</SelectItem>
-                <SelectItem value="2">2+</SelectItem>
-                <SelectItem value="3">3+</SelectItem>
-                <SelectItem value="4">4+</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-2 block">Bathrooms</label>
-            <Select defaultValue="any" onValueChange={setSelectedBathrooms}>
-              <SelectTrigger>
-                <SelectValue placeholder="Any" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="1">1+</SelectItem>
-                <SelectItem value="2">2+</SelectItem>
-                <SelectItem value="3">3+</SelectItem>
+                {Array.from(
+                  new Set(properties.map((property) => property.town))
+                ).map((town) => (
+                  <SelectItem key={town} value={town}>
+                    {town}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
         </div>
+
+        <div>
+          <label className="text-sm font-medium mb-2 block">Type</label>
+          <Select defaultValue="any" onValueChange={setSelectedType}>
+            <SelectTrigger>
+              <SelectValue placeholder="Any" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">Any</SelectItem>
+              {Array.from(
+                new Set(properties.map((property) => property.type))
+              ).map((type) => (
+                <SelectItem key={type} value={type}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredProperties.length > 0 ? (
-          filteredProperties.map((property) => (
-            <PropertyCard key={property.id} {...property} />
-          ))
-        ) : (
-          <p className="text-center col-span-full">No properties found</p>
-        )}
-      </div>
+      {/* Loading State */}
+      {loading && <p className="text-center">Loading properties...</p>}
+
+      {/* Error State */}
+      {error && <p className="text-center text-red-500">{error}</p>}
+
+      {/* Property List */}
+      {!loading && !error && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProperties.length > 0 ? (
+            filteredProperties.map((property) => (
+              <PropertyCard key={property.id} {...property} />
+            ))
+          ) : (
+            <p className="text-center col-span-full">No properties found</p>
+          )}
+        </div>
+      )}
 
       {/* Pagination */}
       <div className="mt-8 flex justify-center">
