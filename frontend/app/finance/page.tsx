@@ -8,6 +8,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import React from "react";
 
 export default function FinanceManagementPage() {
   const [isFirstTimeBuyer, setIsFirstTimeBuyer] = useState<string>("");

@@ -1,15 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import PropertyCard from "@/components/property-card";
 import { Search } from "lucide-react";
 
@@ -80,9 +74,7 @@ export default function DiscoverPage() {
 
   return (
     <main className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-[#0d263b] mb-6">
-        Discover Properties
-      </h1>
+      <h1 className="text-3xl font-bold text-[#0d263b] mb-6">Discover Properties</h1>
 
       <div className="bg-white rounded-lg p-6 mb-8">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
@@ -99,25 +91,11 @@ export default function DiscoverPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div>
-            <label className="text-sm font-medium mb-2 block">
-              Price Range
-            </label>
+            <label className="text-sm font-medium mb-2 block">Price Range</label>
             <div className="flex items-center gap-4">
-              <Input
-                placeholder="Min"
-                type="number"
-                value={selectedPriceMin}
-                onChange={(e) => setSelectedPriceMin(e.target.value)}
-                className="w-full"
-              />
+              <Input placeholder="Min" type="number" value={selectedPriceMin} onChange={(e) => setSelectedPriceMin(e.target.value)} className="w-full" />
               <span>-</span>
-              <Input
-                placeholder="Max"
-                type="number"
-                value={selectedPriceMax}
-                onChange={(e) => setSelectedPriceMax(e.target.value)}
-                className="w-full"
-              />
+              <Input placeholder="Max" type="number" value={selectedPriceMax} onChange={(e) => setSelectedPriceMax(e.target.value)} className="w-full" />
             </div>
           </div>
 
@@ -180,6 +158,7 @@ export default function DiscoverPage() {
         </div>
       )}
 
+
       {/* Pagination */}
       <div className="mt-8 flex justify-center">
         <div className="flex gap-2">
@@ -201,5 +180,5 @@ export default function DiscoverPage() {
         </div>
       </div>
     </main>
-  );
+  )
 }
