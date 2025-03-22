@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Heart, ArrowLeft } from "lucide-react";
@@ -8,13 +8,26 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import React from "react";
 import { motion } from "framer-motion";
+import axios from "axios";
+import toast from "react-hot-toast";
 
-export default function PropertyDetailPage({ params }: { params: { id: string } }) {
+interface Property {
+  id: any;
+  propertyId: number;
+  title: string;
+  location: string;
+  price: number;
+  // include any other fields you expect (like image_url, type, etc.)
+}
+
+export default function PropertyDetailPage() {
   const router = useRouter();
+  const params = useParams();
   const searchParams = useSearchParams();
   const propertyId = params?.id || searchParams.get("id");
   const [property, setProperty] = useState<any>(null);
-  const [favorites, setFavorites] = useState<any[]>([]);
+  const [favorites, setFavorites] = useState<Property[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,27 +67,53 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
       }
     };
 
-    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-    setFavorites(storedFavorites);
 
+    const fetchFavorites = async (userId: number) => {
+      try {
+        const response = await axios.get(`http://localhost:5000/api/bookmarks/${userId}`);
+        setFavorites(response.data as Property[]); // response.data is array of bookmarked properties
+      } catch (err) {
+        console.error("Failed to load favorites", err);
+      }
+    };
+
+    const userId = 1; // Replace with actual user ID logic
     fetchProperty();
+    fetchFavorites(userId);
   }, [propertyId]); // Only rerun when propertyId changes
 
-  const isFavorited = favorites.some((fav) => fav.id === property?.id);
+  const isFavorited = favorites.some((fav) => fav.id === property?.id); // or propertyId if using that
 
-  const toggleFavorite = () => {
-    setFavorites((prevFavorites) => {
-      let updatedFavorites;
-      if (isFavorited) {
-        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property?.id);
-      } else {
-        updatedFavorites = [...prevFavorites, property];
-      }
-      
-      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
-      return updatedFavorites;
-    });
+
+  const toggleFavorite = async () => {
+    const userId = 1;
+  
+    // Already bookmarked?
+    const isBookmarked = favorites.some(fav => fav.id === property.id);
+  
+    if (isBookmarked) {
+      toast.error("Unbookmark not implemented yet"); // Optional: Add remove logic later
+      return;
+    }
+  
+    try {
+      await axios.post("http://localhost:5000/api/bookmarks", {
+        userId: 1,
+        propertyId: property.id,
+        propertyTitle: property.title, // ✅ must match backend param name
+      });
+  
+      // Re-fetch the updated favorites
+      const updated = await axios.get(`http://localhost:5000/api/bookmarks/${userId}`);
+      setFavorites(updated.data as Property[]);
+  
+      toast.success("Property bookmarked!");
+    } catch (error) {
+      toast.error("Failed to bookmark property");
+      console.error(error);
+    }
   };
+  
 
   const handleReviewRedirect = () => {
     console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
@@ -113,15 +152,14 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
         {/* Property Image */}
         <div className="relative mb-8 rounded-lg overflow-hidden">
           <Image src={property.image || "/placeholder.svg"} alt="Property" width={800} height={400} className="w-full object-cover rounded-lg" />
-        </div>
-
-        {/* Favorite Button */}
-        <div className="absolute top-4 right-4 flex space-x-2">
-          <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
-            <motion.div whileTap={{ scale: 1.7 }} transition={{ type: "spring", stiffness: 300 }}>
-              <Heart size={120} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"} />
-            </motion.div>
-          </Button>
+          {/* Favorite= Button */}
+          <div className="absolute top-4 right-4 flex space-x-2">
+            <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+              <motion.div whileTap={{ scale: 1.2 }} transition={{ type: "spring", stiffness: 300 }}>
+                <Heart size={20} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"}/>
+              </motion.div>
+            </Button>
+          </div>
         </div>
 
         {/* Property Stats */}
