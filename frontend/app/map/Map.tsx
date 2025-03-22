@@ -1,62 +1,115 @@
-import { MapContainer, TileLayer, Marker, Popup, Tooltip } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import { useEffect } from "react";
-import React from "react";
+"use client";
+import { useEffect, useRef } from 'react';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 
-const customIcon = new L.Icon({
-  iconUrl: "/app/map/map_marker.png", // Ensure this file exists in the correct directory
-  iconSize: [35, 45], // Adjust marker size for better visibility
-  iconAnchor: [17, 45],
-  popupAnchor: [1, -34],
-});
+export default function Map({ properties = [], amenities = [], center = null }) {
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const propertyMarkersRef = useRef([]); // Track property markers
+  const amenityMarkersRef = useRef([]); // ✅ Track amenity markers separately
 
-interface Property {
-  id: number;
-  title: string;
-  location: string;
-  price: number;
-  bedrooms: number;
-  bathrooms: number;
-  sqft: number;
-  lat: number;
-  lon: number;
-}
-
-interface MapProps {
-  properties: Property[];
-}
-
-export default function Map({ properties }: MapProps) {
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: "/leaflet/marker-icon-2x.png",
-        iconUrl: "/leaflet/marker-icon.png",
-        shadowUrl: "/leaflet/marker-shadow.png",
-      });
+    // ✅ Initialize the map only if it doesn't exist
+    if (!mapInstanceRef.current) {
+      console.log("✅ Initializing Leaflet map...");
+      mapInstanceRef.current = L.map(mapRef.current).setView([1.3521, 103.8198], 13); // Singapore's coordinates
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(mapInstanceRef.current);
     }
-  }, []);
+    
+    // 🧹 Clear old property markers before adding new ones
+    propertyMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
+    propertyMarkersRef.current = [];
 
-  return (
-    <MapContainer center={[properties[0]?.lat || 40.7128, properties[0]?.lon || -74.006]} zoom={12} className="h-full w-full">
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      />
-      {properties.map((property) => (
-        <Marker key={property.id} position={[property.lat, property.lon]} icon={customIcon}>
-          <Popup>
-            <div className="text-sm font-semibold">{property.title}</div>
-            <div className="text-xs text-gray-500">{property.location}</div>
-            <div className="text-xs font-bold">${property.price}</div>
-          </Popup>
-          <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
-            {property.title}
-          </Tooltip>
-        </Marker>
-      ))}
-    </MapContainer>
-  );
+    // 🧹 Clear old amenity markers before adding new ones
+    amenityMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
+    amenityMarkersRef.current = [];
+
+    // Create marker icons for different point types
+    const icons = {
+      property: L.icon({
+        iconUrl: '/marker-icon.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+      }),
+      school: L.icon({
+        iconUrl: '/school.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+      }),
+      food: L.icon({
+        iconUrl: '/food.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+      }),
+      bus: L.icon({
+        iconUrl: '/bus.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+      })
+    };
+
+    // ✅ Add property markers and track them
+    properties.forEach(property => {
+      const popupContent = `
+        <div>
+          <h3 style="font-weight: bold; margin-bottom: 5px;">${property.title}</h3>
+          <p>${property.location}</p>
+          <p>$${property.price.toLocaleString()}</p>
+          <p>${property.bedrooms} beds · ${property.bathrooms} baths · ${property.sqft} sqft</p>
+        </div>
+      `;
+      
+      const marker = L.marker([property.lat, property.lon], { icon: icons.property })
+        .addTo(mapInstanceRef.current)
+        .bindPopup(popupContent);
+      
+      propertyMarkersRef.current.push(marker); // Track marker
+    });
+
+    // ✅ Add amenity markers and track them separately
+    // ✅ Prevent errors by validating the `amenity` object
+    amenities.forEach((amenity) => {
+      if (!amenity || typeof amenity.lat !== "number" || typeof amenity.lon !== "number" || isNaN(amenity.lat) || isNaN(amenity.lon)) {
+        console.warn("Skipping invalid amenity:", amenity);
+        return;
+      }
+
+      const popupContent = `<strong>${amenity.name}</strong>`;
+
+      const marker = L.marker([amenity.lat, amenity.lon], {
+        icon: icons[amenity.type] || icons.property,
+      })
+        .addTo(mapInstanceRef.current)
+        .bindPopup(popupContent);
+
+      amenityMarkersRef.current.push(marker); // ✅ Track amenity markers separately
+    });
+
+
+    // ✅ Center the map on the selected location or fit to bounds
+    if (center) {
+      mapInstanceRef.current.setView([center.lat, center.lon], 14);
+    } else if (properties.length > 0 || amenities.length > 0) {
+      const allPoints = [...properties, ...amenities];
+      const latLngs = allPoints.map(point => [point.lat, point.lon]);
+      const bounds = L.latLngBounds(latLngs);
+      mapInstanceRef.current.fitBounds(bounds, { padding: [50, 50] });
+    }
+
+    return () => {
+      console.log("🛑 Cleaning up markers...");
+      propertyMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
+      amenityMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
+    };
+  }, [properties, amenities, center]); // ✅ Dependencies updated properly
+
+  return <div ref={mapRef} style={{ width: '100%', height: '100%' }} />;
 }

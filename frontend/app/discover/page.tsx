@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,100 +11,63 @@ interface Property {
   id: number;
   title: string;
   location: string;
+  town: string;
   price: number;
-  bedrooms: number;
-  bathrooms: number;
-  sqft: number;
+  description: string;
+  image_url: string;
+  type: string;
 }
 
 export default function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedBedrooms, setSelectedBedrooms] = useState<string>("any");
-  const [selectedBathrooms, setSelectedBathrooms] = useState<string>("any");
+  const [selectedTown, setSelectedTown] = useState<string>("any");
+  const [selectedType, setSelectedType] = useState<string>("any");
   const [selectedPriceMin, setSelectedPriceMin] = useState<string>("");
   const [selectedPriceMax, setSelectedPriceMax] = useState<string>("");
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const properties = [
-    {
-      id: 1,
-      title: "Pearl St, 98, 121 Pearl St, Apt 4",
-      location: "New York, NY",
-      price: 2800000,
-      bedrooms: 3,
-      bathrooms: 2,
-      sqft: 1400,
-    },
-    {
-      id: 2,
-      title: "Madison Ave, Apt 4B",
-      location: "New York, NY",
-      price: 1950000,
-      bedrooms: 2,
-      bathrooms: 2,
-      sqft: 1200,
-    },
-    {
-      id: 3,
-      title: "Park Ave, Apt 7C",
-      location: "New York, NY",
-      price: 3200000,
-      bedrooms: 4,
-      bathrooms: 3,
-      sqft: 1800,
-    },
-    {
-      id: 4,
-      title: "5th Ave, Penthouse",
-      location: "New York, NY",
-      price: 5500000,
-      bedrooms: 5,
-      bathrooms: 4,
-      sqft: 2500,
-    },
-    {
-      id: 5,
-      title: "Broadway, Apt 12",
-      location: "New York, NY",
-      price: 3100000,
-      bedrooms: 3,
-      bathrooms: 3,
-      sqft: 1600,
-    },
-    {
-      id: 6,
-      title: "Lexington Ave, Apt 8D",
-      location: "New York, NY",
-      price: 2400000,
-      bedrooms: 2,
-      bathrooms: 2,
-      sqft: 1300,
-    },
-    {
-      id: 7,
-      title: "Central Park West, Apt 3",
-      location: "New York, NY",
-      price: 4200000,
-      bedrooms: 4,
-      bathrooms: 3,
-      sqft: 2100,
-    },
-    {
-      id: 8,
-      title: "Wall Street, Apt 15B",
-      location: "New York, NY",
-      price: 1800000,
-      bedrooms: 1,
-      bathrooms: 1,
-      sqft: 950,
-    },
-  ]
+  useEffect(() => {
+    const fetchProperties = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch("http://localhost:5001/api/properties");
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Fetched properties:", data);
+
+        if (Array.isArray(data)) {
+          setProperties(data);
+        } else {
+          throw new Error("Invalid response format");
+        }
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        setError("Failed to load properties. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
 
   const filteredProperties = properties.filter((property) => {
     return (
-      (searchQuery === "" || property.title.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (selectedBedrooms === "any" || property.bedrooms >= parseInt(selectedBedrooms)) &&
-      (selectedBathrooms === "any" || property.bathrooms >= parseInt(selectedBathrooms)) &&
-      (selectedPriceMin === "" || property.price >= parseInt(selectedPriceMin)) &&
+      (searchQuery === "" ||
+        property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (selectedTown === "any" ||
+        property.town.toLowerCase().includes(selectedTown.toLowerCase())) &&
+      (selectedType === "any" || property.type === selectedType) &&
+      (selectedPriceMin === "" ||
+        property.price >= parseInt(selectedPriceMin)) &&
       (selectedPriceMax === "" || property.price <= parseInt(selectedPriceMax))
     );
   });
@@ -135,41 +98,65 @@ export default function DiscoverPage() {
               <Input placeholder="Max" type="number" value={selectedPriceMax} onChange={(e) => setSelectedPriceMax(e.target.value)} className="w-full" />
             </div>
           </div>
+
           <div>
-            <label className="text-sm font-medium mb-2 block">Bedrooms</label>
-            <Select defaultValue="any" onValueChange={setSelectedBedrooms}>
-              <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
+            <label className="text-sm font-medium mb-2 block">Town</label>
+            <Select defaultValue="any" onValueChange={setSelectedTown}>
+              <SelectTrigger>
+                <SelectValue placeholder="Any" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="1">1+</SelectItem>
-                <SelectItem value="2">2+</SelectItem>
-                <SelectItem value="3">3+</SelectItem>
-                <SelectItem value="4">4+</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-2 block">Bathrooms</label>
-            <Select defaultValue="any" onValueChange={setSelectedBathrooms}>
-              <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="1">1+</SelectItem>
-                <SelectItem value="2">2+</SelectItem>
-                <SelectItem value="3">3+</SelectItem>
+                {Array.from(
+                  new Set(properties.map((property) => property.town))
+                ).map((town) => (
+                  <SelectItem key={town} value={town}>
+                    {town}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
         </div>
+
+        <div>
+          <label className="text-sm font-medium mb-2 block">Type</label>
+          <Select defaultValue="any" onValueChange={setSelectedType}>
+            <SelectTrigger>
+              <SelectValue placeholder="Any" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">Any</SelectItem>
+              {Array.from(
+                new Set(properties.map((property) => property.type))
+              ).map((type) => (
+                <SelectItem key={type} value={type}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredProperties.length > 0 ? (
-          filteredProperties.map((property) => <PropertyCard key={property.id} {...property} />)
-        ) : (
-          <p className="text-center col-span-full">No properties found</p>
-        )}
-      </div>
+      {/* Loading State */}
+      {loading && <p className="text-center">Loading properties...</p>}
+
+      {/* Error State */}
+      {error && <p className="text-center text-red-500">{error}</p>}
+
+      {/* Property List */}
+      {!loading && !error && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProperties.length > 0 ? (
+            filteredProperties.map((property) => (
+              <PropertyCard key={property.id} {...property} />
+            ))
+          ) : (
+            <p className="text-center col-span-full">No properties found</p>
+          )}
+        </div>
+      )}
 
 
       {/* Pagination */}
@@ -195,4 +182,3 @@ export default function DiscoverPage() {
     </main>
   )
 }
-
