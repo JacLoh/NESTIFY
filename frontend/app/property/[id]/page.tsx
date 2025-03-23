@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, ReactNode } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,41 +12,43 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 interface Property {
-  id: any;
-  propertyId: number;
+  town: ReactNode;
+  type: ReactNode;
+  description: ReactNode;
+  image: string;
+  propertyId: number; // We'll store the property’s primary key here
   title: string;
   location: string;
   price: number;
-  // include any other fields you expect (like image_url, type, etc.)
+  // ...any other fields you need
 }
 
 export default function PropertyDetailPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
-  const propertyId = params?.id || searchParams.get("id");
-  const [property, setProperty] = useState<any>(null);
+  const propertyIdFromURL = params?.id || searchParams.get("id");
+
+  const [property, setProperty] = useState<Property | null>(null);
   const [favorites, setFavorites] = useState<Property[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Consolidate useEffect
   useEffect(() => {
     const fetchProperty = async () => {
-      if (!propertyId) {
-        console.error("Property ID is undefined.");
+      if (!propertyIdFromURL) {
+        console.error("Property ID is undefined in URL.");
         setLoading(false);
         setError("Invalid property ID.");
         return;
       }
 
-      // Fetch property details
       setLoading(true);
       setError(null);
+
       try {
-        const response = await fetch(`http://localhost:5000/api/properties/${propertyId}`);
-        
+        const response = await fetch(`http://localhost:5000/api/properties/${propertyIdFromURL}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -54,70 +56,94 @@ export default function PropertyDetailPage() {
         const data = await response.json();
         console.log("Fetched property details:", data);
 
-        if (data) {
-          setProperty(data);
-        } else {
+        if (!data) {
           throw new Error("Invalid response format");
         }
-      } catch (error) {
-        console.error("Error fetching property details:", error);
+
+        // TRANSFORM: rename `data.id` to `propertyId`
+        const transformed = {
+          ...data,
+          propertyId: data.id,
+        };
+        delete transformed.id; // remove the old `id`
+
+        setProperty(transformed);
+      } catch (err) {
+        console.error("Error fetching property details:", err);
         setError("Failed to load property details. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
-
     const fetchFavorites = async (userId: number) => {
       try {
         const response = await axios.get(`http://localhost:5000/api/bookmarks/${userId}`);
-        setFavorites(response.data as Property[]); // response.data is array of bookmarked properties
+        // The server probably returns an array of property objects with `.id`.
+        // We'll rename each `.id` to `.propertyId` for consistency:
+        const transformed = (response.data as Property[]).map((item: any) => {
+          return {
+            ...item,
+            propertyId: item.id,
+          };
+        });
+        setFavorites(transformed);
       } catch (err) {
         console.error("Failed to load favorites", err);
       }
     };
 
-    const userId = 1; // Replace with actual user ID logic
+    const userId = 1; // Example user
     fetchProperty();
     fetchFavorites(userId);
-  }, [propertyId]); // Only rerun when propertyId changes
+  }, [propertyIdFromURL]);
 
-  const isFavorited = favorites.some((fav) => fav.id === property?.id); // or propertyId if using that
-
+  // Check if this property is already in favorites
+  const isFavorited = favorites.some((fav) => fav.propertyId === property?.propertyId);
 
   const toggleFavorite = async () => {
-    const userId = 1;
-  
-    // Already bookmarked?
-    const isBookmarked = favorites.some(fav => fav.id === property.id);
-  
-    if (isBookmarked) {
-      toast.error("Unbookmark not implemented yet"); // Optional: Add remove logic later
-      return;
-    }
-  
+    if (!property) return;
+
+    const userId = 1; // Example user
+    const isBookmarked = favorites.some((fav) => fav.propertyId === property.propertyId);
+
     try {
-      await axios.post("http://localhost:5000/api/bookmarks", {
-        userId: 1,
-        propertyId: property.id,
-        propertyTitle: property.title, // ✅ must match backend param name
-      });
-  
-      // Re-fetch the updated favorites
-      const updated = await axios.get(`http://localhost:5000/api/bookmarks/${userId}`);
-      setFavorites(updated.data as Property[]);
-  
-      toast.success("Property bookmarked!");
+      if (isBookmarked) {
+        // DELETE
+        await axios({
+          method: "DELETE",
+          url: "http://localhost:5000/api/bookmarks",
+          data: {
+            userId,
+            propertyId: property.propertyId,
+          },
+        });
+
+        // Remove from local favorites state
+        setFavorites((prev) => prev.filter((fav) => fav.propertyId !== property.propertyId));
+        toast.success("Removed from bookmarks");
+      } else {
+        // POST (add bookmark)
+        await axios.post("http://localhost:5000/api/bookmarks", {
+          userId,
+          propertyId: property.propertyId,
+          propertyTitle: property.title,
+        });
+
+        // Add to local favorites state
+        setFavorites((prev) => [...prev, property]);
+        toast.success("Property bookmarked!");
+      }
     } catch (error) {
-      toast.error("Failed to bookmark property");
-      console.error(error);
+      console.error("Failed to toggle bookmark", error);
+      toast.error("Bookmark action failed");
     }
   };
-  
 
   const handleReviewRedirect = () => {
-    console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
-    router.push(`/submit_review?propertyId=${property.id}`);
+    if (!property) return;
+    console.log("Navigating to:", `/submit_review?propertyId=${property.propertyId}`);
+    router.push(`/submit_review?propertyId=${property.propertyId}`);
   };
 
   if (loading) {
@@ -151,18 +177,33 @@ export default function PropertyDetailPage() {
 
         {/* Property Image */}
         <div className="relative mb-8 rounded-lg overflow-hidden">
-          <Image src={property.image || "/placeholder.svg"} alt="Property" width={800} height={400} className="w-full object-cover rounded-lg" />
-          {/* Favorite= Button */}
+          <Image
+            src={property.image || "/placeholder.svg"}
+            alt="Property"
+            width={800}
+            height={400}
+            className="w-full object-cover rounded-lg"
+          />
+          {/* Favorite Button */}
           <div className="absolute top-4 right-4 flex space-x-2">
-            <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+            <Button
+              onClick={toggleFavorite}
+              size="icon"
+              variant="secondary"
+              className="bg-white/80 hover:bg-white rounded-full h-10 w-10"
+            >
               <motion.div whileTap={{ scale: 1.2 }} transition={{ type: "spring", stiffness: 300 }}>
-                <Heart size={20} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"}/>
+                <Heart
+                  size={20}
+                  color={isFavorited ? "red" : "gray"}
+                  fill={isFavorited ? "red" : "none"}
+                />
               </motion.div>
             </Button>
           </div>
         </div>
 
-        {/* Property Stats */}
+        {/* Example Property Stats */}
         <div className="grid grid-cols-3 gap-4 mb-8">
           <div className="bg-white p-4 rounded-lg text-center">
             <div className="text-xl font-bold text-[#0d263b]">{property.town}</div>
@@ -190,30 +231,9 @@ export default function PropertyDetailPage() {
           <TabsContent value="details" className="bg-white p-6 rounded-lg">
             <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Property Details</h2>
             <p className="text-[#7c8893] mb-4">{property.description}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-              <div>
-                <h3 className="font-medium mb-2">Property Features</h3>
-                <ul className="space-y-1 text-[#7c8893]">
-                  <li>Central air conditioning</li>
-                  <li>In-unit laundry</li>
-                  <li>Hardwood floors</li>
-                  <li>Stainless steel appliances</li>
-                  <li>Walk-in closets</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-medium mb-2">Building Features</h3>
-                <ul className="space-y-1 text-[#7c8893]">
-                  <li>Doorman</li>
-                  <li>Elevator</li>
-                  <li>Fitness center</li>
-                  <li>Roof deck</li>
-                  <li>Package room</li>
-                </ul>
-              </div>
-            </div>
+            {/* ... more details */}
             <div className="flex gap-4">
-              <Link href={`/interested/${property.id}`}>
+              <Link href={`/interested/${property.propertyId}`}>
                 <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">I'm Interested</Button>
               </Link>
               <Link href="/bookmarked">
@@ -239,3 +259,4 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
+
