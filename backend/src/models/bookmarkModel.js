@@ -1,7 +1,7 @@
 const pool = require("../config/db");
 
-const addBookmark = async (userId, propertyId) => {
-    await pool.query("INSERT INTO bookmarks (user_id, property_id) VALUES (?, ?)", [userId, propertyId]);
+const addBookmark = async (userId, propertyId , propertyTitle) => {
+    await pool.query("INSERT INTO bookmarks (user_id, property_id, property_title) VALUES (?, ?, ?)", [userId, propertyId, propertyTitle]);
 };
 
 const getBookmarks = async (userId) => {
@@ -12,4 +12,9 @@ const getBookmarks = async (userId) => {
     return rows;
 };
 
-module.exports = { addBookmark, getBookmarks };
+const removeBookmark = async (userId, propertyId) => {
+  await pool.query("DELETE FROM bookmarks WHERE user_id = ? AND property_id = ?", [userId, propertyId]);
+};
+
+
+module.exports = { addBookmark, getBookmarks, removeBookmark };

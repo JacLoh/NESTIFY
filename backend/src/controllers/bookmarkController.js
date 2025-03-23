@@ -1,9 +1,9 @@
-const { addBookmark, getBookmarks } = require("../models/bookmarkModel");
+const { addBookmark, getBookmarks, removeBookmark } = require("../models/bookmarkModel");
 
 const bookmarkProperty = async (req, res) => {
-    const { userId, propertyId } = req.body;
+    const { userId, propertyId, propertyTitle } = req.body;
     try {
-        await addBookmark(userId, propertyId);
+        await addBookmark(userId, propertyId, propertyTitle);
         res.status(201).json({ message: "Property bookmarked" });
     } catch (error) {
         res.status(500).json({ message: "Error bookmarking property", error });
@@ -20,4 +20,14 @@ const getUserBookmarks = async (req, res) => {
     }
 };
 
-module.exports = { bookmarkProperty, getUserBookmarks };
+const deleteBookmark = async (req, res) => {
+    const { userId, propertyId } = req.body;
+    try {
+      await removeBookmark(userId, propertyId);
+      return res.json({ message: "Bookmark deleted" });
+    } catch (error) {
+      return res.status(500).json({ error: "Failed to delete bookmark" });
+    }
+  };
+
+module.exports = { bookmarkProperty, getUserBookmarks, deleteBookmark };
