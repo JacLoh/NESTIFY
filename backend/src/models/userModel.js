@@ -1,10 +1,9 @@
 const pool = require("../config/db");
 
-const createUser = async (firstName, lastName, email, hashedPassword) => {
-    console.log("Inserting user into database...");// so i can verify it is being inserted into database.
+const createUser = async (firstName, lastName, email, hashedPassword, role) => {
     const [result] = await pool.query(
-        "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",
-        [firstName, lastName, email, hashedPassword]
+        "INSERT INTO users (first_name, last_name, email, password, role) VALUES (?, ?, ?, ?, ?)",
+        [firstName, lastName, email, hashedPassword, role]
     );
     return result;
 };

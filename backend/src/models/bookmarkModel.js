@@ -11,5 +11,13 @@ const getBookmarks = async (userId) => {
     );
     return rows;
 };
+const isBookmarked = async (userId, propertyId) => {
+    const [rows] = await pool.query(
+        "SELECT * FROM bookmarks WHERE user_id = ? AND property_id = ?",
+        [userId, propertyId]
+    );
+    return rows.length > 0;
+};
 
-module.exports = { addBookmark, getBookmarks };
+module.exports = { addBookmark, getBookmarks, isBookmarked };
+
