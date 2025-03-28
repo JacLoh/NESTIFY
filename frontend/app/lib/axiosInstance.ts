@@ -1,18 +1,9 @@
+// frontend/lib/axiosInstance.ts
 import axios from "axios";
 
-const instance = axios.create({
-  baseURL: "http://localhost:5000/api",
+const axiosInstance = axios.create({
+    baseURL: "http://localhost:5000/api", // ✅ your backend URL
+    timeout: 5000,
 });
 
-instance.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-export default instance;
+export default axiosInstance;
