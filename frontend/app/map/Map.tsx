@@ -3,16 +3,6 @@ import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-<<<<<<< Updated upstream
-export default function Map({ properties = [], amenities = [], center = null }) {
-  const mapRef = useRef(null);
-  const mapInstanceRef = useRef(null);
-  const propertyMarkersRef = useRef([]); // Track property markers
-  const amenityMarkersRef = useRef([]); // ✅ Track amenity markers separately
-
-  useEffect(() => {
-    // ✅ Initialize the map only if it doesn't exist
-=======
 interface Property {
   id: string;
   title: string;
@@ -43,12 +33,13 @@ export default function Map({ properties = [], amenities = [], center = null }: 
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
+  const propertyMarkersRef = useRef<L.Marker[]>([]);
+  const amenityMarkersRef = useRef<L.Marker[]>([]);
 
   useEffect(() => {
     if (!mapRef.current) return;
     
     // Initialize the map only if it doesn't exist
->>>>>>> Stashed changes
     if (!mapInstanceRef.current) {
       console.log("✅ Initializing Leaflet map...");
       mapInstanceRef.current = L.map(mapRef.current).setView([1.3521, 103.8198], 13); // Singapore's coordinates
@@ -58,55 +49,32 @@ export default function Map({ properties = [], amenities = [], center = null }: 
       }).addTo(mapInstanceRef.current);
     }
     
-<<<<<<< Updated upstream
-    // 🧹 Clear old property markers before adding new ones
-    propertyMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
-    propertyMarkersRef.current = [];
-
-    // 🧹 Clear old amenity markers before adding new ones
-    amenityMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
-    amenityMarkersRef.current = [];
-
-=======
     // Clear existing markers before adding new ones
     markersRef.current.forEach(marker => mapInstanceRef.current?.removeLayer(marker));
     markersRef.current = [];
     
->>>>>>> Stashed changes
     // Create marker icons for different point types
     const icons = {
       property: L.icon({
-        iconUrl: '/map/map_marker.png',
+        iconUrl: '/marker-icon.png',
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
       }),
       school: L.icon({
-<<<<<<< Updated upstream
         iconUrl: '/school.png',
-=======
-        iconUrl: '/map/school.png',
->>>>>>> Stashed changes
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
       }),
       food: L.icon({
-<<<<<<< Updated upstream
         iconUrl: '/food.png',
-=======
-        iconUrl: '/map/food.png',
->>>>>>> Stashed changes
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
       }),
       bus: L.icon({
-<<<<<<< Updated upstream
         iconUrl: '/bus.png',
-=======
-        iconUrl: '/map/bus.png',
->>>>>>> Stashed changes
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
@@ -130,23 +98,6 @@ export default function Map({ properties = [], amenities = [], center = null }: 
       
       propertyMarkersRef.current.push(marker); // Track marker
     });
-<<<<<<< Updated upstream
-
-    // ✅ Add amenity markers and track them separately
-    // ✅ Prevent errors by validating the `amenity` object
-    amenities.forEach((amenity) => {
-      if (!amenity || typeof amenity.lat !== "number" || typeof amenity.lon !== "number" || isNaN(amenity.lat) || isNaN(amenity.lon)) {
-        console.warn("Skipping invalid amenity:", amenity);
-        return;
-      }
-
-      const popupContent = `<strong>${amenity.name}</strong>`;
-
-      const marker = L.marker([amenity.lat, amenity.lon], {
-        icon: icons[amenity.type] || icons.property,
-      })
-        .addTo(mapInstanceRef.current)
-=======
     
     // Add amenity markers
     console.log("Received amenities:", amenities);
@@ -162,7 +113,6 @@ export default function Map({ properties = [], amenities = [], center = null }: 
       console.log("Adding marker for amenity at coordinates:", amenity.lat, amenity.lon);
       const marker = L.marker([amenity.lat, amenity.lon], { icon: icons[amenity.type || 'property'] || icons.property })
         .addTo(mapInstanceRef.current!)
->>>>>>> Stashed changes
         .bindPopup(popupContent);
 
       amenityMarkersRef.current.push(marker); // ✅ Track amenity markers separately
@@ -184,8 +134,10 @@ export default function Map({ properties = [], amenities = [], center = null }: 
 
     return () => {
       console.log("🛑 Cleaning up markers...");
-      propertyMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
-      amenityMarkersRef.current.forEach(marker => mapInstanceRef.current.removeLayer(marker));
+      if (mapInstanceRef.current) {
+        propertyMarkersRef.current.forEach(marker => mapInstanceRef.current!.removeLayer(marker));
+        amenityMarkersRef.current.forEach(marker => mapInstanceRef.current!.removeLayer(marker));
+      }
     };
   }, [properties, amenities, center]); // ✅ Dependencies updated properly
 

@@ -16,6 +16,9 @@ interface Property {
   description: string;
   image_url: string;
   type: string;
+  bedrooms: number;
+  bathrooms: number;
+  sqft: number;
 }
 
 export default function DiscoverPage() {
@@ -150,7 +153,13 @@ export default function DiscoverPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredProperties.length > 0 ? (
             filteredProperties.map((property) => (
-              <PropertyCard key={property.id} {...property} />
+              <PropertyCard 
+                key={property.id} 
+                {...property}
+                bedrooms={property.bedrooms || 0}
+                bathrooms={property.bathrooms || 0}
+                sqft={property.sqft || 0}
+              />
             ))
           ) : (
             <p className="text-center col-span-full">No properties found</p>
