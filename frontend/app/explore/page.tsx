@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 // Import the dynamic map component
 const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
+<<<<<<< Updated upstream
 // Property Card Component
 const PropertyCard = ({ title, location, price, bedrooms, bathrooms, sqft }) => {
   return (
@@ -39,19 +40,89 @@ export default function ExplorePage() {
   const [error, setError] = useState(null);
   // State variables
   const [amenities, setAmenities] = useState({
+=======
+interface Property {
+  id: string;
+  title: string;
+  location: string;
+  price: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  sqft?: number;
+  latitude: number;
+  longitude: number;
+}
+
+interface Amenity {
+  id: string | number;
+  name: string;
+  lat: number;
+  lon: number;
+  type?: 'school' | 'food' | 'bus';
+}
+
+interface Amenities {
+  schools: Amenity[];
+  foodPlaces: Amenity[];
+  busStops: Amenity[];
+  mrtStations?: Amenity[];
+}
+
+interface Feature {
+  properties: {
+    Description: string;
+  };
+  geometry: {
+    coordinates: number[][][];
+  };
+}
+
+// Property Card Component
+const PropertyCard = ({ title, location, price, bedrooms, bathrooms, sqft }: Property) => {
+  return (
+    <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
+      <div className="h-48 bg-gray-200 relative">
+        {/* Placeholder for property image */}
+        <div className="absolute bottom-2 right-2 bg-[#0061e0] text-white px-2 py-1 rounded text-sm font-medium">
+          ${price.toLocaleString()}
+        </div>
+      </div>
+      <div className="p-4">
+        <h3 className="font-medium text-lg text-[#0d263b] mb-1">{title}</h3>
+        <p className="text-[#7c8893] text-sm mb-3">{location}</p>
+        <div className="flex text-sm text-[#7c8893] justify-between">
+          <span>{bedrooms} Beds</span>
+          <span>{bathrooms} Baths</span>
+          <span>{sqft} sqft</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function ExplorePage() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [amenities, setAmenities] = useState<Amenities>({
+>>>>>>> Stashed changes
     schools: [],
     foodPlaces: [],
     busStops: [],
   });
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredProperties, setFilteredProperties] = useState(properties);
+  const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
   const [activeAmenities, setActiveAmenities] = useState({
     schools: false,
     foodPlaces: false,
     busStops: false,
   });
   
+<<<<<<< Updated upstream
   const [displayedAmenities, setDisplayedAmenities] = useState([]);
+=======
+  const [displayedAmenities, setDisplayedAmenities] = useState<Amenity[]>([]);
+>>>>>>> Stashed changes
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [mapCenter, setMapCenter] = useState({ lat: 1.2800, lon: 103.8545 }); // Object format
@@ -101,8 +172,13 @@ export default function ExplorePage() {
         property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
         property.price.toString().includes(searchQuery) ||
+<<<<<<< Updated upstream
         property.bedrooms.toString() === searchQuery ||
         property.bathrooms.toString() === searchQuery
+=======
+        property.bedrooms?.toString() === searchQuery ||
+        property.bathrooms?.toString() === searchQuery
+>>>>>>> Stashed changes
       );
 
       setFilteredProperties(results);
@@ -133,7 +209,11 @@ export default function ExplorePage() {
 
       const hawkerData = await response.json();
 
+<<<<<<< Updated upstream
       const foodPlaces = hawkerData?.features?.map((feature, index) => ({
+=======
+      const foodPlaces = hawkerData?.features?.map((feature: Feature, index: number) => ({
+>>>>>>> Stashed changes
         id: index + 1,
         name:
           feature.properties.Description.match(/<th>NAME<\/th>\s*<td>(.*?)<\/td>/)?.[1] ||
@@ -165,7 +245,11 @@ export default function ExplorePage() {
   
       const schoolData = await response.json();
   
+<<<<<<< Updated upstream
       const schools = schoolData?.features?.map((feature, index) => {
+=======
+      const schools = schoolData?.features?.map((feature: Feature, index: number) => {
+>>>>>>> Stashed changes
         // Get the first coordinate point, regardless of nesting
         try {
           // For Polygon geometries, the first point is at coordinates[0][0]
@@ -200,7 +284,11 @@ export default function ExplorePage() {
       const busStopsDatasetId = "d_be2accb464cc5600de937eb9000a0255"; // Bus Stops
       const mrtDatasetId = "d_b39d3a0871985372d7e1637193335da5"; // MRT Stations
   
+<<<<<<< Updated upstream
       const fetchData = async (datasetId) => {
+=======
+      const fetchData = async (datasetId: string) => {
+>>>>>>> Stashed changes
         const apiUrl = `https://data.gov.sg/api/action/datastore_search?resource_id=${datasetId}`;
         const response = await fetch(apiUrl);
         if (!response.ok) throw new Error(`Failed to fetch dataset ${datasetId}`);
@@ -231,7 +319,11 @@ export default function ExplorePage() {
   
       // Process MRT stations
       const mrtStations = (mrtData.result?.records || [])
+<<<<<<< Updated upstream
         .map((record, index) => {
+=======
+        .map((record: { latitude: string; longitude: string; station_name: string; }, index: number) => {
+>>>>>>> Stashed changes
           const lat = parseFloat(record.latitude);
           const lon = parseFloat(record.longitude);
           const name = record.station_name || `MRT Station ${index}`;
@@ -275,14 +367,24 @@ export default function ExplorePage() {
 
 // Haversine formula to calculate the distance between two points (lat, lon)
 const [distanceRange, setDistanceRange] = useState(5); // Default: 5km
+<<<<<<< Updated upstream
 const isNearby = (amenity) => {
   return properties.some((property) => {
     return getDistance(property.lat, property.lon, amenity.lat, amenity.lon) <= distanceRange;
+=======
+const isNearby = (amenity: Amenity) => {
+  return properties.some((property) => {
+    return getDistance(property.latitude, property.longitude, amenity.lat, amenity.lon) <= distanceRange;
+>>>>>>> Stashed changes
   });
 };
 
 
+<<<<<<< Updated upstream
 function getDistance(lat1, lon1, lat2, lon2) {
+=======
+function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+>>>>>>> Stashed changes
   // Earth's radius in kilometers
   const R = 6371;
   
@@ -303,6 +405,7 @@ function getDistance(lat1, lon1, lat2, lon2) {
   return distance; // Returns distance in kilometers
 }
 
+<<<<<<< Updated upstream
 const toggleAmenity = (amenityType) => {
   const newActiveAmenities = {
     ...activeAmenities,
@@ -332,6 +435,46 @@ const toggleAmenity = (amenityType) => {
   }
 
   console.log("Updated Displayed Amenities:", newDisplayedAmenities);
+=======
+const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
+  console.log("Toggle amenity called for:", amenityType);
+  const newActiveAmenities = {
+    ...activeAmenities,
+    [amenityType]: !activeAmenities[amenityType],
+  };
+  setActiveAmenities(newActiveAmenities);
+
+  let newDisplayedAmenities: Amenity[] = [];
+  console.log("Current amenities state:", amenities);
+  console.log("Current properties:", properties);
+
+  if (newActiveAmenities.schools) {
+    const nearbySchools = amenities.schools.filter(isNearby);
+    console.log("Nearby schools:", nearbySchools);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbySchools.map((item) => ({ ...item, type: "school" as const })),
+    ];
+  }
+  if (newActiveAmenities.foodPlaces) {
+    const nearbyFood = amenities.foodPlaces.filter(isNearby);
+    console.log("Nearby food places:", nearbyFood);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbyFood.map((item) => ({ ...item, type: "food" as const })),
+    ];
+  }
+  if (newActiveAmenities.busStops) {
+    const nearbyBusStops = amenities.busStops.filter(isNearby);
+    console.log("Nearby bus stops:", nearbyBusStops);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbyBusStops.map((item) => ({ ...item, type: "bus" as const })),
+    ];
+  }
+
+  console.log("Final displayed amenities:", newDisplayedAmenities);
+>>>>>>> Stashed changes
   setDisplayedAmenities(newDisplayedAmenities);
 };
 
