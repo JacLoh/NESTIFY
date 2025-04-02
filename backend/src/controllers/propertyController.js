@@ -1,15 +1,24 @@
 const { addProperty, getAllProperties, getPropertyById, deleteProperty } = require("../models/propertyModel");
 
 const createProperty = async (req, res) => {
-    const { title, location, price, description, imageUrl, type } = req.body;
+    const { title, location, price, description, imageUrl, type, latitude, longitude } = req.body;
+
+    // Validate required fields
+    if (
+        !title || !location || !price || !description || !imageUrl || !type ||
+        latitude === undefined || longitude === undefined
+    ) {
+        return res.status(400).json({ message: "All fields including latitude and longitude are required." });
+    }
 
     try {
-        const result = await addProperty(title, location, price, description, imageUrl, type);
+        const result = await addProperty(title, location, price, description, imageUrl, type, latitude, longitude);
         res.status(201).json({ message: "Property added successfully", propertyId: result.insertId });
     } catch (error) {
         res.status(500).json({ message: "Error adding property", error });
     }
 };
+
 
 const listProperties = async (req, res) => {
     try {
@@ -49,4 +58,16 @@ const removeProperty = async (req, res) => {
     }
 };
 
-module.exports = { createProperty, listProperties, getPropertyDetails, removeProperty };
+const updateProperty = async (req, res) => {
+    const { propertyId } = req.params;
+    const { title, location, price, description, imageUrl, type, latitude, longitude } = req.body;
+
+    try {
+        await updatePropertyById(propertyId, title, location, price, description, imageUrl, type, latitude, longitude);
+        res.json({ message: "Property updated successfully" });
+    } catch (error) {
+        res.status(500).json({ message: "Error updating property", error });
+    }
+};
+
+module.exports = { createProperty, listProperties, getPropertyDetails, removeProperty,updateProperty };
