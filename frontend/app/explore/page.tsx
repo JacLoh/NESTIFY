@@ -92,7 +92,7 @@ export default function ExplorePage() {
   const [searchError, setSearchError] = useState("");
 
   // Geocode an address to coordinates using Nominatim API
-  const geocodeAddress = async (address) => {
+  const geocodeAddress = async (address: string | number | boolean) => {
     if (!address.trim()) return;
     
     setIsGeocoding(true);
@@ -168,7 +168,7 @@ export default function ExplorePage() {
   };
 
   // Toggle amenity visibility
-  const toggleAmenity = (amenityType) => {
+  const toggleAmenity = (amenityType: string) => {
     const newActiveAmenities = {
       ...activeAmenities,
       [amenityType]: !activeAmenities[amenityType],
@@ -176,7 +176,7 @@ export default function ExplorePage() {
     setActiveAmenities(newActiveAmenities);
     
     // Update displayed amenities based on active buttons
-    let newDisplayedAmenities = [];
+    let newDisplayedAmenities: any[] | ((prevState: never[]) => never[]) = [];
     if (newActiveAmenities.schools) {
       newDisplayedAmenities = [...newDisplayedAmenities, ...amenities.schools.map(item => ({...item, type: 'school'}))];
     }
@@ -355,7 +355,7 @@ export default function ExplorePage() {
         <h2 className="text-2xl font-bold text-[#0d263b] mb-6">Featured Properties</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {properties.map((property) => (
-            <PropertyCard key={property.id} {...property} />
+            <PropertyCard town={""} description={""} image_url={""} type={""} key={property.id} {...property} />
           ))}
         </div>
       </section>
