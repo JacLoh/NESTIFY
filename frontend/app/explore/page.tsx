@@ -3,63 +3,30 @@ import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+<<<<<<< HEAD
 import { MapPin, Search } from "lucide-react";
 import PropertyCard from "@/components/property-card";
 import Image from "next/image";
+=======
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
 import dynamic from "next/dynamic";
 
 // Import the dynamic map component
 const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
-export default function ExplorePage() {
-  // Sample property data with coordinates
-  const properties = [
-    {
-      id: 1,
-      title: "Pearl St, 98, 121 Pearl St, Apt 4",
-      location: "New York, NY",
-      price: 2800000,
-      bedrooms: 3,
-      bathrooms: 2,
-      sqft: 1400,
-      lat: 40.7064,
-      lon: -74.0087,
-    },
-    {
-      id: 2,
-      title: "Madison Ave, Apt 4B",
-      location: "New York, NY",
-      price: 1950000,
-      bedrooms: 2,
-      bathrooms: 2,
-      sqft: 1200,
-      lat: 40.7736,
-      lon: -73.9649,
-    },
-    {
-      id: 3,
-      title: "Park Ave, Apt 7C",
-      location: "New York, NY",
-      price: 3200000,
-      bedrooms: 4,
-      bathrooms: 3,
-      sqft: 1800,
-      lat: 40.7648,
-      lon: -73.9734,
-    },
-    {
-      id: 4,
-      title: "5th Ave, Penthouse",
-      location: "New York, NY",
-      price: 5500000,
-      bedrooms: 5,
-      bathrooms: 4,
-      sqft: 2500,
-      lat: 40.7750,
-      lon: -73.9632,
-    },
-  ];
+interface Property {
+  id: string;
+  title: string;
+  location: string;
+  price: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  sqft?: number;
+  latitude: number;
+  longitude: number;
+}
 
+<<<<<<< HEAD
   // Sample amenity data with coordinates
   const amenities = {
     schools: [
@@ -187,7 +154,382 @@ export default function ExplorePage() {
       newDisplayedAmenities = [...newDisplayedAmenities, ...amenities.busStops.map(item => ({...item, type: 'bus'}))];
     }
     setDisplayedAmenities(newDisplayedAmenities);
+=======
+interface Amenity {
+  id: string | number;
+  name: string;
+  lat: number;
+  lon: number;
+  type?: 'school' | 'food' | 'bus';
+}
+
+interface Amenities {
+  schools: Amenity[];
+  foodPlaces: Amenity[];
+  busStops: Amenity[];
+  mrtStations?: Amenity[];
+}
+
+interface Feature {
+  properties: {
+    Description: string;
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
   };
+  geometry: {
+    coordinates: number[][][];
+  };
+}
+
+// Property Card Component
+const PropertyCard = ({ 
+  title, 
+  location, 
+  price, 
+  bedrooms = 0, 
+  bathrooms = 0, 
+  sqft = 0 
+}: {
+  title: string;
+  location: string;
+  price: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  sqft?: number;
+}) => {
+  return (
+    <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
+      <div className="h-48 bg-gray-200 relative">
+        {/* Placeholder for property image */}
+        <div className="absolute bottom-2 right-2 bg-[#0061e0] text-white px-2 py-1 rounded text-sm font-medium">
+          ${price.toLocaleString()}
+        </div>
+      </div>
+      <div className="p-4">
+        <h3 className="font-medium text-lg text-[#0d263b] mb-1">{title}</h3>
+        <p className="text-[#7c8893] text-sm mb-3">{location}</p>
+        <div className="flex text-sm text-[#7c8893] justify-between">
+          <span>{bedrooms} Beds</span>
+          <span>{bathrooms} Baths</span>
+          <span>{sqft} sqft</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function ExplorePage() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [amenities, setAmenities] = useState<Amenities>({
+    schools: [],
+    foodPlaces: [],
+    busStops: [],
+  });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
+  const [activeAmenities, setActiveAmenities] = useState({
+    schools: false,
+    foodPlaces: false,
+    busStops: false,
+  });
+  
+  const [displayedAmenities, setDisplayedAmenities] = useState<Amenity[]>([]);
+  const [isGeocoding, setIsGeocoding] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [mapCenter, setMapCenter] = useState({ lat: 1.2800, lon: 103.8545 }); // Object format
+
+  useEffect(() => {
+    const fetchProperties = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch("http://localhost:5001/api/properties");
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Fetched properties:", data);
+
+        if (Array.isArray(data)) {
+          setProperties(data);
+          setFilteredProperties(data);
+        } else {
+          throw new Error("Invalid response format");
+        }
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        setError("Failed to load properties. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
+
+  const handleSearch = () => {
+    setIsGeocoding(true);
+    setSearchError("");
+
+    try {
+      if (!searchQuery.trim()) {
+        setFilteredProperties(properties);
+        setIsGeocoding(false);
+        return;
+      }
+
+      const results = properties.filter((property) =>
+        property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.price.toString().includes(searchQuery) ||
+        property.bedrooms?.toString() === searchQuery ||
+        property.bathrooms?.toString() === searchQuery
+      );
+
+      setFilteredProperties(results);
+      if (results.length === 0) setSearchError("No matching properties found.");
+    } catch (error) {
+      console.error("Search error:", error);
+      setSearchError("Error processing search.");
+    } finally {
+      setIsGeocoding(false);
+    }
+  };
+  
+
+  async function fetchHawkerCentres() {
+    try {
+      const datasetId = "d_4a086da0a5553be1d89383cd90d07ecd"; // Hawker Centers Dataset
+      const apiUrl = `https://api-open.data.gov.sg/v1/public/api/datasets/${datasetId}/poll-download`;
+
+      let response = await fetch(apiUrl);
+      if (!response.ok) throw new Error("Failed to fetch poll-download data");
+
+      const jsonData = await response.json();
+      if (jsonData["code"] !== 0) throw new Error(jsonData["errMsg"]);
+
+      const fetchUrl = jsonData["data"]["url"];
+      response = await fetch(fetchUrl);
+      if (!response.ok) throw new Error("Failed to fetch hawker center data");
+
+      const hawkerData = await response.json();
+
+      const foodPlaces = hawkerData?.features?.map((feature: Feature, index: number) => ({
+        id: index + 1,
+        name:
+          feature.properties.Description.match(/<th>NAME<\/th>\s*<td>(.*?)<\/td>/)?.[1] ||
+          "Unknown Hawker Centre",
+        lat: feature.geometry.coordinates[1], // Adjusted coordinates
+        lon: feature.geometry.coordinates[0],
+      }));
+
+      setAmenities((prev) => ({ ...prev, foodPlaces })); // Update state correctly
+    } catch (error) {
+      console.error("Error fetching hawker centers:", error);
+    }
+  }
+
+  async function fetchSchoolZones() {
+    try {
+      const datasetId = "d_abf023b38d9bc451484e3d67b562bc5c"; // School Zones Dataset
+      const apiUrl = `https://api-open.data.gov.sg/v1/public/api/datasets/${datasetId}/poll-download`;
+  
+      let response = await fetch(apiUrl);
+      if (!response.ok) throw new Error("Failed to fetch poll-download data");
+  
+      const jsonData = await response.json();
+      if (jsonData["code"] !== 0) throw new Error(jsonData["errMsg"]);
+  
+      const fetchUrl = jsonData["data"]["url"];
+      response = await fetch(fetchUrl);
+      if (!response.ok) throw new Error("Failed to fetch school data");
+  
+      const schoolData = await response.json();
+  
+      const schools = schoolData?.features?.map((feature: Feature, index: number) => {
+        // Get the first coordinate point, regardless of nesting
+        try {
+          // For Polygon geometries, the first point is at coordinates[0][0]
+          const firstPoint = feature.geometry.coordinates[0][0];
+          
+          // Ensure we have a valid coordinate
+          if (!Array.isArray(firstPoint) || firstPoint.length < 2) {
+            console.warn("Skipping invalid school (missing proper coordinates):", feature);
+            return null;
+          }
+          
+          return {
+            id: index + 1,
+            name: feature.properties.Description.match(/<th>SITENAME<\/th>\s*<td>(.*?)<\/td>/)?.[1] || "Unknown School",
+            lon: firstPoint[0], // First value is longitude
+            lat: firstPoint[1], // Second value is latitude
+          };
+        } catch (error) {
+          console.warn("Error processing school:", error, feature);
+          return null;
+        }
+      }).filter(Boolean); // Remove null entries
+  
+      setAmenities((prev) => ({ ...prev, schools }));
+    } catch (error) {
+      console.error("Error fetching school zones:", error);
+    }
+  }
+
+  async function fetchBusStopsAndMRT() {
+    try {
+      const busStopsDatasetId = "d_be2accb464cc5600de937eb9000a0255"; // Bus Stops
+      const mrtDatasetId = "d_b39d3a0871985372d7e1637193335da5"; // MRT Stations
+  
+      const fetchData = async (datasetId: string) => {
+        const apiUrl = `https://data.gov.sg/api/action/datastore_search?resource_id=${datasetId}`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`Failed to fetch dataset ${datasetId}`);
+        return await response.json();
+      };
+  
+      const [busStopsData, mrtData] = await Promise.all([
+        fetchData(busStopsDatasetId),
+        fetchData(mrtDatasetId),
+      ]);
+  
+      // Process bus stops
+      const busStops = (busStopsData.result?.records || [])
+        .map((record: { x_coord: string; y_coord: string; bus_stop_desc_txt: string; bus_stop_cd: any; }, index: any) => {
+          const lat = parseFloat(record.x_coord);
+          const lon = parseFloat(record.y_coord);
+          const name = record.bus_stop_desc_txt || `Bus Stop ${record.bus_stop_cd}`;
+          if (isNaN(lat) || isNaN(lon)) return null;
+  
+          return {
+            id: `bus-${index}`,
+            name,
+            lat,
+            lon,
+          };
+        })
+        .filter(Boolean);
+  
+      // Process MRT stations
+      const mrtStations = (mrtData.result?.records || [])
+        .map((record: { latitude: string; longitude: string; station_name: string; }, index: number) => {
+          const lat = parseFloat(record.latitude);
+          const lon = parseFloat(record.longitude);
+          const name = record.station_name || `MRT Station ${index}`;
+          if (isNaN(lat) || isNaN(lon)) return null;
+  
+          return {
+            id: `mrt-${index}`,
+            name,
+            lat,
+            lon,
+          };
+        })
+        .filter(Boolean);
+  
+      console.log("Parsed Bus Stops:", busStops);
+      console.log("Parsed MRT Stations:", mrtStations);
+  
+      setAmenities((prev) => ({
+        ...prev,
+        busStops,
+        mrtStations,
+      }));
+    } catch (error) {
+      console.error("Error fetching bus stops and MRT stations:", error);
+    }
+  }
+  
+  
+  
+  
+  
+  // Initialize fetch of data
+  useEffect(() => {
+    fetchSchoolZones(); 
+    fetchHawkerCentres(); 
+    fetchBusStopsAndMRT();
+  }, []);
+
+  // Toggle amenity visibility
+
+
+// Haversine formula to calculate the distance between two points (lat, lon)
+const [distanceRange, setDistanceRange] = useState(5); // Default: 5km
+const isNearby = (amenity: Amenity) => {
+  return properties.some((property) => {
+    return getDistance(property.latitude, property.longitude, amenity.lat, amenity.lon) <= distanceRange;
+  });
+};
+
+
+function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+  // Earth's radius in kilometers
+  const R = 6371;
+  
+  // Convert degrees to radians
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  
+  // Convert latitude to radians
+  const lat1Rad = lat1 * Math.PI / 180;
+  const lat2Rad = lat2 * Math.PI / 180;
+  
+  // Haversine formula
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.sin(dLon/2) * Math.sin(dLon/2) * Math.cos(lat1Rad) * Math.cos(lat2Rad);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const distance = R * c;
+  
+  return distance; // Returns distance in kilometers
+}
+
+const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
+  console.log("Toggle amenity called for:", amenityType);
+  const newActiveAmenities = {
+    ...activeAmenities,
+    [amenityType]: !activeAmenities[amenityType],
+  };
+  setActiveAmenities(newActiveAmenities);
+
+  let newDisplayedAmenities: Amenity[] = [];
+  console.log("Current amenities state:", amenities);
+  console.log("Current properties:", properties);
+
+  if (newActiveAmenities.schools) {
+    const nearbySchools = amenities.schools.filter(isNearby);
+    console.log("Nearby schools:", nearbySchools);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbySchools.map((item) => ({ ...item, type: "school" as const })),
+    ];
+  }
+  if (newActiveAmenities.foodPlaces) {
+    const nearbyFood = amenities.foodPlaces.filter(isNearby);
+    console.log("Nearby food places:", nearbyFood);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbyFood.map((item) => ({ ...item, type: "food" as const })),
+    ];
+  }
+  if (newActiveAmenities.busStops) {
+    const nearbyBusStops = amenities.busStops.filter(isNearby);
+    console.log("Nearby bus stops:", nearbyBusStops);
+    newDisplayedAmenities = [
+      ...newDisplayedAmenities,
+      ...nearbyBusStops.map((item) => ({ ...item, type: "bus" as const })),
+    ];
+  }
+
+  console.log("Final displayed amenities:", newDisplayedAmenities);
+  setDisplayedAmenities(newDisplayedAmenities);
+};
+
+
+  
+  
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -265,6 +607,39 @@ export default function ExplorePage() {
       {/* Amenities Section */}
       <section className="mb-8">
         <h2 className="text-2xl font-bold text-[#0d263b] mb-6">Amenities</h2>
+<<<<<<< HEAD
+=======
+        <div className="mb-4">
+          <label htmlFor="distance" className="block text-gray-700 font-medium">
+            Select Distance Range: {distanceRange} km
+          </label>
+          <input
+            type="range"
+            id="distance"
+            min="1"
+            max="10"
+            step="1"
+            value={distanceRange}
+            onChange={(e) => {
+              const newDistance = Number(e.target.value);
+              setDistanceRange(newDistance);
+
+              // Reset amenities selection when distance changes
+              setActiveAmenities({
+                schools: false,
+                foodPlaces: false,
+                busStops: false,
+              });
+
+              // Clear displayed amenities
+              setDisplayedAmenities([]);
+            }}
+            className="w-full mt-2"
+          />
+        </div>
+
+
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
         <div className="flex flex-wrap gap-4 mb-6">
           <Button 
             className={`${activeAmenities.schools ? 'bg-[#0061e0]' : 'bg-gray-200 text-gray-800'} hover:bg-[#0061e0]/90`}
@@ -282,7 +657,11 @@ export default function ExplorePage() {
             className={`${activeAmenities.busStops ? 'bg-[#0061e0]' : 'bg-gray-200 text-gray-800'} hover:bg-[#0061e0]/90`}
             onClick={() => toggleAmenity('busStops')}
           >
+<<<<<<< HEAD
             Bus Stops
+=======
+            Bus & Mrt
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
           </Button>
         </div>
         
@@ -307,6 +686,7 @@ export default function ExplorePage() {
                     </svg>
                   )}
                   {amenity.type === 'bus' && (
+<<<<<<< HEAD
                 <svg 
                   xmlns="http://www.w3.org/2000/svg" 
                   width="24" 
@@ -328,6 +708,28 @@ export default function ExplorePage() {
                 </svg>
               )}
 
+=======
+                    <svg 
+                      xmlns="http://www.w3.org/2000/svg" 
+                      width="24" 
+                      height="24" 
+                      viewBox="0 0 24 24" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      strokeWidth="2" 
+                      strokeLinecap="round" 
+                      strokeLinejoin="round" 
+                      className="text-[#0061e0]"
+                    >
+                      <path d="M19 17h2l.64-2.54a6 6 0 0 0 0-2.92L21 9h-2"/>
+                      <path d="M3 17h2l.64-2.54a6 6 0 0 0 0-2.92L5 9H3"/>
+                      <path d="M8 17h8"/>
+                      <path d="M15 17v-2a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2"/>
+                      <path d="M5 19v-2"/>
+                      <path d="M19 19v-2"/>
+                    </svg>
+                  )}
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
                 </div>
                 <div>
                   <h3 className="font-medium text-[#0d263b] mb-1">{amenity.name}</h3>
@@ -337,7 +739,12 @@ export default function ExplorePage() {
                     {amenity.type === 'bus' && 'Public Transportation'}
                   </p>
                   <p className="text-sm text-[#7c8893] mt-2">
+<<<<<<< HEAD
                     Location: {amenity.lat.toFixed(4)}, {amenity.lon.toFixed(4)}
+=======
+                    Location: {typeof amenity.lat === 'number' ? amenity.lat.toFixed(4) : 'N/A'}, 
+                    {typeof amenity.lon === 'number' ? amenity.lon.toFixed(4) : 'N/A'}
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
                   </p>
                 </div>
               </div>
@@ -361,4 +768,8 @@ export default function ExplorePage() {
       </section>
     </main>
   );
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f

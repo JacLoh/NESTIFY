@@ -28,7 +28,11 @@ export default function HomePage() {
       setLoading(true);
       setError(null);
       try {
+<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/api/properties");
+=======
+        const response = await fetch("http://localhost:5001/api/properties");
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }

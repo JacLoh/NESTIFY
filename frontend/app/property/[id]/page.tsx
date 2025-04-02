@@ -1,6 +1,11 @@
 "use client";
+<<<<<<< HEAD
 import { useState, useEffect, ReactNode } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
+=======
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Heart, ArrowLeft } from "lucide-react";
@@ -11,6 +16,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import toast from "react-hot-toast";
 
+<<<<<<< HEAD
 interface Property {
   town: ReactNode;
   type: ReactNode;
@@ -32,11 +38,21 @@ export default function PropertyDetailPage() {
   const [property, setProperty] = useState<Property | null>(null);
   const [favorites, setFavorites] = useState<Property[]>([]);
 
+=======
+export default function PropertyDetailPage({ params }: { params: { id: string } }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const propertyId = params?.id || searchParams.get("id");
+  const [property, setProperty] = useState<any>(null);
+  const [favorites, setFavorites] = useState<any[]>([]);
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Consolidate useEffect
   useEffect(() => {
     const fetchProperty = async () => {
+<<<<<<< HEAD
       if (!propertyIdFromURL) {
         console.error("Property ID is undefined in URL.");
         setLoading(false);
@@ -144,6 +160,66 @@ export default function PropertyDetailPage() {
     if (!property) return;
     console.log("Navigating to:", `/submit_review?propertyId=${property.propertyId}`);
     router.push(`/submit_review?propertyId=${property.propertyId}`);
+=======
+      if (!propertyId) {
+        console.error("Property ID is undefined.");
+        setLoading(false);
+        setError("Invalid property ID.");
+        return;
+      }
+
+      // Fetch property details
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`http://localhost:5001/api/properties/${propertyId}`);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Fetched property details:", data);
+
+        if (data) {
+          setProperty(data);
+        } else {
+          throw new Error("Invalid response format");
+        }
+      } catch (error) {
+        console.error("Error fetching property details:", error);
+        setError("Failed to load property details. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+    setFavorites(storedFavorites);
+
+    fetchProperty();
+  }, [propertyId]); // Only rerun when propertyId changes
+
+  const isFavorited = favorites.some((fav) => fav.id === property?.id);
+
+  const toggleFavorite = () => {
+    setFavorites((prevFavorites) => {
+      let updatedFavorites;
+      if (isFavorited) {
+        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property?.id);
+      } else {
+        updatedFavorites = [...prevFavorites, property];
+      }
+      
+      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
+      return updatedFavorites;
+    });
+  };
+
+  const handleReviewRedirect = () => {
+    console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
+    router.push(`/submit_review?propertyId=${property.id}`);
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
   };
 
   if (loading) {
@@ -177,6 +253,7 @@ export default function PropertyDetailPage() {
 
         {/* Property Image */}
         <div className="relative mb-8 rounded-lg overflow-hidden">
+<<<<<<< HEAD
           <Image
             src={property.image || "/placeholder.svg"}
             alt="Property"
@@ -201,6 +278,18 @@ export default function PropertyDetailPage() {
               </motion.div>
             </Button>
           </div>
+=======
+          <Image src={property.image || "/placeholder.svg"} alt="Property" width={800} height={400} className="w-full object-cover rounded-lg" />
+        </div>
+
+        {/* Favorite Button */}
+        <div className="absolute top-4 right-4 flex space-x-2">
+          <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+            <motion.div whileTap={{ scale: 1.7 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Heart size={120} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"} />
+            </motion.div>
+          </Button>
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
         </div>
 
         {/* Example Property Stats */}
@@ -233,7 +322,11 @@ export default function PropertyDetailPage() {
             <p className="text-[#7c8893] mb-4">{property.description}</p>
             {/* ... more details */}
             <div className="flex gap-4">
+<<<<<<< HEAD
               <Link href={`/interested/${property.propertyId}`}>
+=======
+              <Link href={`/interested/${property.id}`}>
+>>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
                 <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">I'm Interested</Button>
               </Link>
               <Link href="/bookmarked">
@@ -259,4 +352,3 @@ export default function PropertyDetailPage() {
     </div>
   );
 }
-
