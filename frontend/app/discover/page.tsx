@@ -16,12 +16,9 @@ interface Property {
   description: string;
   image_url: string;
   type: string;
-<<<<<<< HEAD
-=======
   bedrooms: number;
   bathrooms: number;
   sqft: number;
->>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
 }
 
 export default function DiscoverPage() {
@@ -39,11 +36,7 @@ export default function DiscoverPage() {
       setLoading(true);
       setError(null);
       try {
-<<<<<<< HEAD
         const response = await fetch("http://localhost:5000/api/properties");
-=======
-        const response = await fetch("http://localhost:5001/api/properties");
->>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
 
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
@@ -160,9 +153,6 @@ export default function DiscoverPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredProperties.length > 0 ? (
             filteredProperties.map((property) => (
-<<<<<<< HEAD
-              <PropertyCard key={property.id} {...property} />
-=======
               <PropertyCard 
                 key={property.id} 
                 {...property}
@@ -170,7 +160,6 @@ export default function DiscoverPage() {
                 bathrooms={property.bathrooms || 0}
                 sqft={property.sqft || 0}
               />
->>>>>>> 862e731dc2636af5751357b093e6e1518514a70f
             ))
           ) : (
             <p className="text-center col-span-full">No properties found</p>
