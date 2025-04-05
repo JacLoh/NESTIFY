@@ -591,7 +591,7 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
         <h2 className="text-2xl font-bold text-[#0d263b] mb-6">Featured Properties</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {properties.map((property) => (
-            <PropertyCard town={""} description={""} image_url={""} type={""} key={property.id} {...property} />
+            <PropertyCard key={property.id} {...property} />
           ))}
         </div>
       </section>
