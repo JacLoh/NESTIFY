@@ -1,39 +1,31 @@
-const { addBookmark, getBookmarks, isBookmarked } = require("../models/bookmarkModel");
+const { bookmarkProperty, getUserBookmarks } = require("../services/bookmarkService");
 
-const bookmarkProperty = async (req, res) => {
+const bookmark = async (req, res) => {
     const { userId, propertyId } = req.body;
-
-    // Ensure the logged-in user matches the userId provided
     if (req.user.id !== parseInt(userId)) {
         return res.status(403).json({ message: "Forbidden: Cannot bookmark for other users" });
     }
 
     try {
-        const alreadyBookmarked = await isBookmarked(userId, propertyId);
-        if (alreadyBookmarked) {
-            return res.status(409).json({ message: "Property already bookmarked" });
-        }
-
-        await addBookmark(userId, propertyId);
+        await bookmarkProperty(userId, propertyId);
         res.status(201).json({ message: "Property bookmarked" });
     } catch (error) {
-        res.status(500).json({ message: "Error bookmarking property", error });
+        res.status(409).json({ message: error.message });
     }
 };
 
-const getUserBookmarks = async (req, res) => {
+const fetchBookmarks = async (req, res) => {
     const { userId } = req.params;
-
     if (req.user.id !== parseInt(userId)) {
         return res.status(403).json({ message: "Forbidden: Cannot access other users' bookmarks" });
     }
 
     try {
-        const bookmarks = await getBookmarks(userId);
+        const bookmarks = await getUserBookmarks(userId);
         res.json(bookmarks);
     } catch (error) {
-        res.status(500).json({ message: "Error fetching bookmarks", error });
+        res.status(500).json({ message: error.message });
     }
 };
 
-module.exports = { bookmarkProperty, getUserBookmarks };
+module.exports = { bookmark, fetchBookmarks };
