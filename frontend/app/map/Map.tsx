@@ -56,7 +56,7 @@ export default function Map({ properties = [], amenities = [], center = null }: 
     // Create marker icons for different point types
     const icons = {
       property: L.icon({
-        iconUrl: '/marker-icon.png',
+        iconUrl: '/map_marker.png',
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]

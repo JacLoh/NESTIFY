@@ -1,4 +1,5 @@
 "use client";
+<<<<<<< HEAD
 import { useState, useEffect } from "react";
 // import { useRouter, useSearchParams } from "next/navigation";
 import { useRouter, useSearchParams, useParams } from "next/navigation";
@@ -20,85 +21,52 @@ export default function PropertyDetailPage(){
   const propertyId = params?.id || searchParams.get("id");
   const [property, setProperty] = useState<any>(null);
   const [favorites, setFavorites] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+=======
 
-  // Consolidate useEffect
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+interface Property {
+  id: number;
+  title: string;
+  location: string;
+  town: string;
+  price: number;
+  description: string;
+  image_url: string;
+  type: string;
+  latitude: number;
+  longitude: number;
+}
+
+export default function PropertyDetailPage() {
+  const { id } = useParams();
+  const [property, setProperty] = useState<Property | null>(null);
+>>>>>>> 5bcf4785a1cfabe2389696d3a1467ffb8bc83915
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     const fetchProperty = async () => {
-      if (!propertyId) {
-        console.error("Property ID is undefined.");
-        setLoading(false);
-        setError("Invalid property ID.");
-        return;
-      }
-
-      // Fetch property details
-      setLoading(true);
-      setError(null);
       try {
-        const response = await fetch(`http://localhost:5000/api/properties/${propertyId}`);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log("Fetched property details:", data);
-
-        if (data) {
-          setProperty(data);
-        } else {
-          throw new Error("Invalid response format");
-        }
-      } catch (error) {
-        console.error("Error fetching property details:", error);
-        setError("Failed to load property details. Please try again.");
+        const res = await fetch(`http://localhost:5000/api/properties/${id}`);
+        if (!res.ok) throw new Error("Property not found");
+        const data = await res.json();
+        setProperty(data);
+      } catch (err) {
+        setError("Error fetching property");
       } finally {
         setLoading(false);
       }
     };
-
-    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-    setFavorites(storedFavorites);
-
     fetchProperty();
-  }, [propertyId]); // Only rerun when propertyId changes
+  }, [id]);
 
-  const isFavorited = favorites.some((fav) => fav.id === property?.id);
-
-  const toggleFavorite = () => {
-    setFavorites((prevFavorites) => {
-      let updatedFavorites;
-      if (isFavorited) {
-        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property?.id);
-      } else {
-        updatedFavorites = [...prevFavorites, property];
-      }
-      
-      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
-      return updatedFavorites;
-    });
-  };
-
-  const handleReviewRedirect = () => {
-    console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
-    router.push(`/submit_review?propertyId=${property.id}`);
-  };
-
-  if (loading) {
-    return <div className="text-center py-10">Loading property details...</div>;
-  }
-
-  if (error) {
-    return <div className="text-center py-10 text-red-500">{error}</div>;
-  }
-
-  if (!property) {
-    return <div className="text-center py-10 text-red-500">Property not found.</div>;
-  }
+  if (loading) return <p>Loading...</p>;
+  if (error || !property) return <p className="text-red-500">{error || "Property not found"}</p>;
 
   return (
+<<<<<<< HEAD
     <div className="min-h-screen bg-[#f4f9ff]">
       <main className="container mx-auto px-4 py-6">
         <Link href="/discover" className="inline-flex items-center text-[#0061e0] mb-6">
@@ -192,6 +160,18 @@ export default function PropertyDetailPage(){
           Leave a Review
         </Button>
       </main>
+=======
+    <div className="container mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold mb-4">{property.title}</h1>
+      <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover mb-4" />
+      <p><strong>Location:</strong> {property.location}</p>
+      <p><strong>Town:</strong> {property.town}</p>
+      <p><strong>Type:</strong> {property.type}</p>
+      <p><strong>Price:</strong> ${property.price}</p>
+      <p><strong>Latitude:</strong> {property.latitude}</p>
+      <p><strong>Longitude:</strong> {property.longitude}</p>
+      <p className="mt-4">{property.description}</p>
+>>>>>>> 5bcf4785a1cfabe2389696d3a1467ffb8bc83915
     </div>
   );
 }
