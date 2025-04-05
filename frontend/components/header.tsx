@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { User, LogOut, Bookmark, Star, Calculator } from "lucide-react";
 
 export default function Header() {
   const router = useRouter();
@@ -12,8 +13,10 @@ export default function Header() {
   
   const [userId, setUserId] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [mounted, setMounted] = useState(false); 
+  const [showLoginDropdown, setShowLoginDropdown] = useState(false);
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const accountDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -22,6 +25,20 @@ export default function Header() {
       setMounted(true);
     }
   }, [pathname]);
+  
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (accountDropdownRef.current && !accountDropdownRef.current.contains(event.target as Node)) {
+        setShowAccountDropdown(false);
+      }
+    }
+    
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -36,27 +53,22 @@ export default function Header() {
     <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-3 shadow-sm">
       <Link href="/" className="flex items-center">
         <Image
-          src="/placeholder.svg?height=24&width=24"
+          src="/nestify_logo.png"
           alt="Logo"
-          width={24}
-          height={24}
+          width={120}
+          height={120}
           className="mr-2"
         />
-        <span className="text-[#0d263b] font-semibold">PropertyFinder</span>
       </Link>
 
       <nav className="hidden md:flex items-center space-x-6">
         <Link href="/" className="text-sm font-medium hover:text-primary">Home</Link>
         <Link href="/discover" className="text-sm font-medium hover:text-primary">Properties</Link>
         <Link href="/explore" className="text-sm font-medium hover:text-primary">Estates</Link>
-        <Link href="/bookmarked" className="text-sm font-medium hover:text-primary">Bookmarks</Link>
         <Link href="/contact" className="text-sm font-medium hover:text-primary">Contact Us</Link>
-        <Link href="/review" className="text-sm font-medium hover:text-primary">Reviews</Link>
       </nav>
 
       <div className="relative flex items-center">
-        <span className="bg-[#fb9559] text-white text-xs px-2 py-0.5 rounded mr-4">BETA</span>
-
         {/* Admin button */}
         {userId && role === "admin" && (
           <Button
@@ -69,17 +81,17 @@ export default function Header() {
           </Button>
         )}
 
-        {/* Login / Register */}
+        {/* Login / Register / My Account */}
         {!userId ? (
           <div>
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowDropdown((prev) => !prev)}
+              onClick={() => setShowLoginDropdown((prev) => !prev)}
             >
               My Account ▾
             </Button>
-            {showDropdown && (
+            {showLoginDropdown && (
               <div className="absolute right-0 mt-2 bg-white border rounded shadow p-2 z-50 flex flex-col space-y-1">
                 <Link href="/login" className="text-sm hover:underline">Login</Link>
                 <Link href="/register" className="text-sm hover:underline">Register</Link>
@@ -87,7 +99,58 @@ export default function Header() {
             )}
           </div>
         ) : (
-          <Button variant="ghost" size="sm" onClick={handleLogout}>Logout</Button>
+          <div className="relative" ref={accountDropdownRef}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAccountDropdown((prev) => !prev)}
+              className="flex items-center"
+            >
+              <User className="h-4 w-4 mr-1" />
+              My Account ▾
+            </Button>
+            {showAccountDropdown && (
+              <div className="absolute right-0 mt-2 bg-white border rounded shadow p-2 z-50 w-48">
+                <div className="flex flex-col space-y-2">
+                  <Link 
+                    href="/bookmarked" 
+                    className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
+                    onClick={() => setShowAccountDropdown(false)}
+                  >
+                    <Bookmark className="h-4 w-4 mr-2" />
+                    My Bookmarks
+                  </Link>
+                  <Link 
+                    href="/review" 
+                    className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
+                    onClick={() => setShowAccountDropdown(false)}
+                  >
+                    <Star className="h-4 w-4 mr-2" />
+                    My Reviews
+                  </Link>
+                  <Link 
+                    href="/finance" 
+                    className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
+                    onClick={() => setShowAccountDropdown(false)}
+                  >
+                    <Calculator className="h-4 w-4 mr-2" />
+                    Finance History
+                  </Link>
+                  <hr className="my-1" />
+                  <button 
+                    onClick={() => {
+                      handleLogout();
+                      setShowAccountDropdown(false);
+                    }}
+                    className="text-sm hover:bg-gray-100 p-2 rounded text-left flex items-center text-red-600"
+                  >
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </header>

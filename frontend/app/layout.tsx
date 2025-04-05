@@ -21,7 +21,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} min-h-screen bg-[#f4f9ff]`}>
         <Header />
-        {children}
+        <div className="pt-16">
+          {children}
+        </div>
       </body>
     </html>
   )

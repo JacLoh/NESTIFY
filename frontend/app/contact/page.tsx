@@ -63,10 +63,10 @@ export default function ContactPage() {
   // Handle Form Submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("📩 Form submission started...");
+    console.log("Form submission started...");
 
     if (!validateForm()) {
-      console.log("❌ Form validation failed:", errors);
+      console.log("Form validation failed:", errors);
       return;
     }
 
@@ -77,19 +77,19 @@ export default function ContactPage() {
       message: formData.message,
     };
 
-    console.log("📤 Sending email with params:", emailParams);
+    console.log("Sending email with params:", emailParams);
 
     emailjs
       .send("service_u2x0cub", "template_x596k1y", emailParams)
       .then((response) => {
-        console.log("✅ Email sent successfully:", response);
+        console.log("Email sent successfully:", response);
         alert("Your message has been sent successfully!");
 
         // Reset Form
         setFormData({ name: "", email: "", subject: "", message: "" });
       })
       .catch((error) => {
-        console.error("🚨 Error sending email:", error);
+        console.error("Error sending email:", error);
         alert("Failed to send your message. Please try again.");
       });
   };
@@ -155,24 +155,10 @@ export default function ContactPage() {
             <h2 className="text-xl font-semibold text-[#0d263b] mb-4">Contact Information</h2>
             <div className="space-y-4">
               <div className="flex items-start">
-                <MapPin className="w-5 h-5 text-[#0061e0] mt-0.5 mr-3" />
-                <div>
-                  <h3 className="font-medium">Address</h3>
-                  <p className="text-[#7c8893]">{officeLocation.location}</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <Phone className="w-5 h-5 text-[#0061e0] mt-0.5 mr-3" />
-                <div>
-                  <h3 className="font-medium">Phone</h3>
-                  <p className="text-[#7c8893]">+1 (555) 123-4567</p>
-                </div>
-              </div>
-              <div className="flex items-start">
                 <Mail className="w-5 h-5 text-[#0061e0] mt-0.5 mr-3" />
                 <div>
                   <h3 className="font-medium">Email</h3>
-                  <p className="text-[#7c8893]">info@propertyfinder.com</p>
+                  <p className="text-[#7c8893]">contact.propertyfinder@gmail.com</p>
                 </div>
               </div>
             </div>
