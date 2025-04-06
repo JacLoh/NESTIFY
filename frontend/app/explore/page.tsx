@@ -51,7 +51,9 @@ const PropertyCard = ({
   price, 
   bedrooms = 0, 
   bathrooms = 0, 
-  sqft = 0 
+  sqft = 0,
+  onClick,
+  isSelected = false
 }: {
   title: string;
   location: string;
@@ -59,17 +61,31 @@ const PropertyCard = ({
   bedrooms?: number;
   bathrooms?: number;
   sqft?: number;
+  onClick?: () => void;
+  isSelected?: boolean;
 }) => {
   return (
-    <div className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100">
+    <div 
+      className={`
+        bg-white rounded-lg overflow-hidden shadow-sm border 
+        cursor-pointer hover:shadow-md transition-all duration-200
+        ${isSelected ? 'border-[#0061e0] border-2 bg-blue-50' : 'border-gray-100'}
+      `}
+      onClick={onClick}
+    >
       <div className="h-48 bg-gray-200 relative">
         {/* Placeholder for property image */}
-        <div className="absolute bottom-2 right-2 bg-[#0061e0] text-white px-2 py-1 rounded text-sm font-medium">
+        <div className={`
+          absolute bottom-2 right-2 px-2 py-1 rounded text-sm font-medium
+          ${isSelected ? 'bg-[#0061e0] text-white' : 'bg-[#0061e0] text-white'}
+        `}>
           ${price.toLocaleString()}
         </div>
       </div>
       <div className="p-4">
-        <h3 className="font-medium text-lg text-[#0d263b] mb-1">{title}</h3>
+        <h3 className={`font-medium text-lg mb-1 ${isSelected ? 'text-[#0061e0]' : 'text-[#0d263b]'}`}>
+          {title}
+        </h3>
         <p className="text-[#7c8893] text-sm mb-3">{location}</p>
         <div className="flex text-sm text-[#7c8893] justify-between">
           <span>{bedrooms} Beds</span>
@@ -101,14 +117,21 @@ export default function ExplorePage() {
   const [displayedAmenities, setDisplayedAmenities] = useState<Amenity[]>([]);
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [searchError, setSearchError] = useState("");
-  const [mapCenter, setMapCenter] = useState({ lat: 1.2800, lon: 103.8545 }); // Object format
+  const [mapCenter, setMapCenter] = useState({ 
+    lat: 1.2800, 
+    lon: 103.8545,
+    zoom: 12 // Default zoom level for Singapore
+  });
+
+  // Add new state for selected property
+  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
 
   useEffect(() => {
     const fetchProperties = async () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5000/api/properties");
+        const response = await fetch("http://localhost:5001/api/properties");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -351,49 +374,79 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 }
 
 const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
-  console.log("Toggle amenity called for:", amenityType);
+  if (!selectedProperty) {
+    alert("Please select a property first to view nearby amenities.");
+    return;
+  }
+
   const newActiveAmenities = {
     ...activeAmenities,
     [amenityType]: !activeAmenities[amenityType],
   };
   setActiveAmenities(newActiveAmenities);
 
+  // Clear all existing amenities first
+  setDisplayedAmenities([]);
+
+  // Rebuild the amenities array based on active types
   let newDisplayedAmenities: Amenity[] = [];
-  console.log("Current amenities state:", amenities);
-  console.log("Current properties:", properties);
 
-  if (newActiveAmenities.schools) {
-    const nearbySchools = amenities.schools.filter(isNearby);
-    console.log("Nearby schools:", nearbySchools);
-    newDisplayedAmenities = [
-      ...newDisplayedAmenities,
-      ...nearbySchools.map((item) => ({ ...item, type: "school" as const })),
-    ];
-  }
-  if (newActiveAmenities.foodPlaces) {
-    const nearbyFood = amenities.foodPlaces.filter(isNearby);
-    console.log("Nearby food places:", nearbyFood);
-    newDisplayedAmenities = [
-      ...newDisplayedAmenities,
-      ...nearbyFood.map((item) => ({ ...item, type: "food" as const })),
-    ];
-  }
-  if (newActiveAmenities.busStops) {
-    const nearbyBusStops = amenities.busStops.filter(isNearby);
-    console.log("Nearby bus stops:", nearbyBusStops);
-    newDisplayedAmenities = [
-      ...newDisplayedAmenities,
-      ...nearbyBusStops.map((item) => ({ ...item, type: "bus" as const })),
-    ];
-  }
+  Object.entries(newActiveAmenities).forEach(([type, isActive]) => {
+    if (isActive) {
+      const amenitiesOfType = amenities[type as keyof typeof amenities] || [];
+      const nearbyAmenities = amenitiesOfType
+        .filter(amenity => {
+          const distance = getDistance(
+            selectedProperty.latitude,
+            selectedProperty.longitude,
+            amenity.lat,
+            amenity.lon
+          );
+          return distance <= distanceRange;
+        })
+        .map(item => ({ ...item, type: type as 'school' | 'food' | 'bus' }));
 
-  console.log("Final displayed amenities:", newDisplayedAmenities);
+      newDisplayedAmenities = [...newDisplayedAmenities, ...nearbyAmenities];
+    }
+  });
+
   setDisplayedAmenities(newDisplayedAmenities);
 };
 
+// Create a function to handle property selection
+const handlePropertySelect = (property: Property) => {
+  setSelectedProperty(property);
+  setMapCenter({
+    lat: property.latitude,
+    lon: property.longitude,
+    zoom: 15
+  });
+  
+  // Clear all amenities when selecting a new property
+  setDisplayedAmenities([]);
+  setActiveAmenities({
+    schools: false,
+    foodPlaces: false,
+    busStops: false,
+  });
+};
 
+// Function to filter amenities based on selected property
+const getFilteredAmenities = () => {
+  if (!selectedProperty) return [];
   
-  
+  return displayedAmenities.filter(amenity => {
+    // Calculate distance between property and amenity
+    const distance = getDistance(
+      selectedProperty.latitude,
+      selectedProperty.longitude,
+      amenity.lat,
+      amenity.lon
+    );
+    // Only return amenities within the selected distance range
+    return distance <= distanceRange;
+  });
+};
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -429,16 +482,16 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
         {/* Map Section */}
         <TabsContent value="map" className="mt-0">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Map Section - Takes 2/3 of the space */}
             <div className="lg:col-span-2 bg-white rounded-lg overflow-hidden h-[500px] relative">
               <Map 
-                properties={filteredProperties} 
-                amenities={displayedAmenities} 
+                properties={selectedProperty ? [selectedProperty] : []} 
+                amenities={selectedProperty ? getFilteredAmenities() : []} // Only show amenities if property is selected
                 center={mapCenter}
+                zoom={mapCenter.zoom}
               />
             </div>
 
-            {/* Property List Section - Takes 1/3 of the space */}
+            {/* Property List Section */}
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-[#0d263b]">Properties</h2>
               <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
@@ -446,7 +499,12 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
                   <p className="text-gray-500">No properties found in this area.</p>
                 ) : (
                   filteredProperties.map((property) => (
-                    <PropertyCard key={property.id} {...property} />
+                    <PropertyCard 
+                      key={property.id} 
+                      {...property} 
+                      onClick={() => handlePropertySelect(property)}
+                      isSelected={selectedProperty?.id === property.id}
+                    />
                   ))
                 )}
               </div>
@@ -461,7 +519,12 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
               <p className="text-gray-500">No properties found.</p>
             ) : (
               filteredProperties.map((property) => (
-                <PropertyCard key={property.id} {...property} />
+                <PropertyCard 
+                  key={property.id} 
+                  {...property} 
+                  onClick={() => handlePropertySelect(property)}
+                  isSelected={selectedProperty?.id === property.id}
+                />
               ))
             )}
           </div>
@@ -485,46 +548,49 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
             onChange={(e) => {
               const newDistance = Number(e.target.value);
               setDistanceRange(newDistance);
-
-              // Reset amenities selection when distance changes
-              setActiveAmenities({
-                schools: false,
-                foodPlaces: false,
-                busStops: false,
-              });
-
-              // Clear displayed amenities
+              // Clear displayed amenities and recompute with new distance
               setDisplayedAmenities([]);
+              Object.entries(activeAmenities).forEach(([key, value]) => {
+                if (value) {
+                  toggleAmenity(key as keyof typeof activeAmenities);
+                }
+              });
             }}
             className="w-full mt-2"
           />
         </div>
 
-
         <div className="flex flex-wrap gap-4 mb-6">
           <Button 
             className={`${activeAmenities.schools ? 'bg-[#0061e0]' : 'bg-gray-200 text-gray-800'} hover:bg-[#0061e0]/90`}
             onClick={() => toggleAmenity('schools')}
+            disabled={!selectedProperty}
           >
             Schools
           </Button>
           <Button 
             className={`${activeAmenities.foodPlaces ? 'bg-[#0061e0]' : 'bg-gray-200 text-gray-800'} hover:bg-[#0061e0]/90`}
             onClick={() => toggleAmenity('foodPlaces')}
+            disabled={!selectedProperty}
           >
             Food Places
           </Button>
           <Button 
             className={`${activeAmenities.busStops ? 'bg-[#0061e0]' : 'bg-gray-200 text-gray-800'} hover:bg-[#0061e0]/90`}
             onClick={() => toggleAmenity('busStops')}
+            disabled={!selectedProperty}
           >
-            Bus & Mrt
+            Bus & MRT
           </Button>
         </div>
         
         {/* Amenity listings */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayedAmenities.length > 0 ? (
+          {!selectedProperty ? (
+            <div className="col-span-full">
+              <p className="text-gray-500">Select a property to view nearby amenities.</p>
+            </div>
+          ) : displayedAmenities.length > 0 ? (
             displayedAmenities.map((amenity) => (
               <div key={`${amenity.type}-${amenity.id}`} className="flex bg-white p-4 rounded-lg">
                 <div className="mr-4 h-16 w-16 flex items-center justify-center rounded-lg bg-[#f5f5f5]">
@@ -572,15 +638,19 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
                     {amenity.type === 'bus' && 'Public Transportation'}
                   </p>
                   <p className="text-sm text-[#7c8893] mt-2">
-                    Location: {typeof amenity.lat === 'number' ? amenity.lat.toFixed(4) : 'N/A'}, 
-                    {typeof amenity.lon === 'number' ? amenity.lon.toFixed(4) : 'N/A'}
+                    Distance: {getDistance(
+                      selectedProperty.latitude,
+                      selectedProperty.longitude,
+                      amenity.lat,
+                      amenity.lon
+                    ).toFixed(2)} km
                   </p>
                 </div>
               </div>
             ))
           ) : (
             <div className="col-span-full">
-              <p className="text-gray-500">Select an amenity type to see nearby locations.</p>
+              <p className="text-gray-500">No amenities found within {distanceRange}km of the selected property.</p>
             </div>
           )}
         </div>

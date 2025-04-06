@@ -26,10 +26,16 @@ interface Amenity {
 interface MapProps {
   properties: Property[];
   amenities: Amenity[];
-  center: { lat: number; lon: number } | null;
+  center: { lat: number; lon: number };
+  zoom?: number;
 }
 
-export default function Map({ properties = [], amenities = [], center = null }: MapProps) {
+export default function Map({ 
+  properties = [], 
+  amenities = [], 
+  center,
+  zoom = 13
+}: MapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
@@ -42,11 +48,17 @@ export default function Map({ properties = [], amenities = [], center = null }: 
     // Initialize the map only if it doesn't exist
     if (!mapInstanceRef.current) {
       console.log("✅ Initializing Leaflet map...");
-      mapInstanceRef.current = L.map(mapRef.current).setView([1.3521, 103.8198], 13); // Singapore's coordinates
+      mapInstanceRef.current = L.map(mapRef.current).setView([center.lat, center.lon], zoom);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(mapInstanceRef.current);
+    } else {
+      // Update view when center or zoom changes
+      mapInstanceRef.current.setView([center.lat, center.lon], zoom, {
+        animate: true,
+        duration: 1
+      });
     }
     
     // Clear existing markers before adding new ones
@@ -56,7 +68,7 @@ export default function Map({ properties = [], amenities = [], center = null }: 
     // Create marker icons for different point types
     const icons = {
       property: L.icon({
-        iconUrl: '/map_marker.png',
+        iconUrl: '/marker-icon.png',
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
@@ -118,20 +130,6 @@ export default function Map({ properties = [], amenities = [], center = null }: 
       amenityMarkersRef.current.push(marker); // ✅ Track amenity markers separately
     });
 
-
-    // ✅ Center the map on the selected location or fit to bounds
-    if (center) {
-      mapInstanceRef.current.setView([center.lat, center.lon], 14);
-    } else if (properties.length > 0 || amenities.length > 0) {
-      const allPoints = [...properties, ...amenities];
-      const latLngs = allPoints.map(point => [
-        'latitude' in point ? point.latitude : point.lat,
-        'longitude' in point ? point.longitude : point.lon
-      ] as L.LatLngExpression);
-      const bounds = L.latLngBounds(latLngs);
-      mapInstanceRef.current.fitBounds(bounds, { padding: [50, 50] });
-    }
-
     return () => {
       console.log("🛑 Cleaning up markers...");
       if (mapInstanceRef.current) {
@@ -139,7 +137,7 @@ export default function Map({ properties = [], amenities = [], center = null }: 
         amenityMarkersRef.current.forEach(marker => mapInstanceRef.current!.removeLayer(marker));
       }
     };
-  }, [properties, amenities, center]); // ✅ Dependencies updated properly
+  }, [properties, amenities, center, zoom]);
 
   return <div ref={mapRef} style={{ width: '100%', height: '100%' }} />;
 }

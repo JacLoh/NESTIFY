@@ -1,356 +1,203 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
+import { MapPin, Heart, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Bookmark, BookmarkCheck, Star } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import React from "react";
+import { motion } from "framer-motion";
 
-interface Property {
-  id: number;
-  title: string;
-  location: string;
-  town: string;
-  price: number;
-  description: string;
-  image_url: string;
-  type: string;
-  latitude: number;
-  longitude: number;
-}
-
-interface Amenity {
-  name: string;
-  distance: string;
-}
-
-interface Review {
-  content: string;
-  author: string;
-}
-
-interface SimilarProperty {
-  id: number;
-  title: string;
-  town: string;
-  image_url: string;
-}
-
-export default function PropertyDetailPage() {
-  const { id } = useParams();
-  const [property, setProperty] = useState<Property | null>(null);
-  const [amenities, setAmenities] = useState<Amenity[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [similarProperties, setSimilarProperties] = useState<SimilarProperty[]>([]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [isBookmarked, setIsBookmarked] = useState(false);
+export default function PropertyDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const propertyId = params?.id || searchParams.get("id");
+  const [property, setProperty] = useState<any>(null);
+  const [favorites, setFavorites] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  // Consolidate useEffect
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
-    
-    if (!token || !userId) {
-      router.push("/login");
-      return;
-    }
-    
-    const fetchData = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-        
-        const [propertyRes, amenitiesRes, reviewsRes, similarRes, bookmarkRes] = await Promise.all([
-          fetch(`http://localhost:5000/api/properties/${id}`),
-          fetch(`http://localhost:5000/api/amenities/${id}`),
-          fetch(`http://localhost:5000/api/reviews/${id}`),
-          fetch(`http://localhost:5000/api/properties/${id}/similar`),
-          fetch(`http://localhost:5000/api/bookmarks/check/${userId}/${id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          })
-        ]);
+    const fetchProperty = async () => {
+      if (!propertyId) {
+        console.error("Property ID is undefined.");
+        setLoading(false);
+        setError("Invalid property ID.");
+        return;
+      }
 
-        if (!propertyRes.ok) throw new Error("Failed to fetch property.");
-        const propertyData = await propertyRes.json();
-        const amenitiesData = amenitiesRes.ok ? await amenitiesRes.json() : [];
-        const reviewsData = reviewsRes.ok ? await reviewsRes.json() : [];
-        const similarData = similarRes.ok ? await similarRes.json() : [];
+      // Fetch property details
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`http://localhost:5001/api/properties/${propertyId}`);
         
-        // Check if property is bookmarked
-        if (bookmarkRes.ok) {
-          const bookmarkData = await bookmarkRes.json();
-          setIsBookmarked(bookmarkData.isBookmarked);
-        } else {
-          // If the API fails, check localStorage as fallback
-          const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-          setIsBookmarked(bookmarkedProperties.includes(Number(id)));
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
         }
 
-        setProperty(propertyData);
-        setAmenities(amenitiesData);
-        setReviews(reviewsData);
-        setSimilarProperties(similarData);
-      } catch (err) {
-        setError("Error loading property data.");
+        const data = await response.json();
+        console.log("Fetched property details:", data);
+
+        if (data) {
+          setProperty(data);
+        } else {
+          throw new Error("Invalid response format");
+        }
+      } catch (error) {
+        console.error("Error fetching property details:", error);
+        setError("Failed to load property details. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
-  }, [id, router]);
+    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+    setFavorites(storedFavorites);
 
-  const handleBookmark = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const userId = localStorage.getItem("userId");
-      
-      if (!token || !userId) {
-        router.push("/login");
-        return;
-      }
-      
-      if (isBookmarked) {
-        // Since the backend doesn't have a DELETE endpoint for bookmarks,
-        // we'll just update the UI and localStorage
-        setIsBookmarked(false);
-        
-        // Update localStorage
-        const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-        const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
-        localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
-        
-        // Notify the user
-        alert("Property removed from bookmarks. Note: Due to backend limitations, the bookmark will reappear after page refresh. This will be fixed in a future update.");
+    fetchProperty();
+  }, [propertyId]); // Only rerun when propertyId changes
+
+  const isFavorited = favorites.some((fav) => fav.id === property?.id);
+
+  const toggleFavorite = () => {
+    setFavorites((prevFavorites) => {
+      let updatedFavorites;
+      if (isFavorited) {
+        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property?.id);
       } else {
-        // Add bookmark
-        const response = await fetch("http://localhost:5000/api/bookmarks", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            userId,
-            propertyId: id,
-          }),
-        });
-        
-        if (response.ok) {
-          setIsBookmarked(true);
-          
-          // Also update localStorage
-          const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-          if (!bookmarkedProperties.includes(Number(id))) {
-            bookmarkedProperties.push(Number(id));
-            localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarkedProperties));
-          }
-        }
+        updatedFavorites = [...prevFavorites, property];
       }
-    } catch (error) {
-      console.error("Error toggling bookmark:", error);
       
-      // Fallback to localStorage if API fails
-      const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-      
-      if (isBookmarked) {
-        // Remove from localStorage
-        const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
-        localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
-        setIsBookmarked(false);
-      } else {
-        // Add to localStorage
-        if (!bookmarkedProperties.includes(Number(id))) {
-          bookmarkedProperties.push(Number(id));
-          localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarkedProperties));
-        }
-        setIsBookmarked(true);
-      }
-    }
+      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
+      return updatedFavorites;
+    });
   };
 
-  if (loading) return <p className="text-center py-10 text-lg">Loading...</p>;
-  if (error || !property)
-    return <p className="text-red-500 text-center py-10">{error || "Property not found"}</p>;
+  const handleReviewRedirect = () => {
+    console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
+    router.push(`/submit_review?propertyId=${property.id}`);
+  };
+
+  if (loading) {
+    return <div className="text-center py-10">Loading property details...</div>;
+  }
+
+  if (error) {
+    return <div className="text-center py-10 text-red-500">{error}</div>;
+  }
+
+  if (!property) {
+    return <div className="text-center py-10 text-red-500">Property not found.</div>;
+  }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* Title and Actions */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-4xl font-bold text-gray-800">{property.title}</h1>
-        <div className="flex space-x-3">
-          <button 
-            onClick={handleBookmark}
-            className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-            aria-label={isBookmarked ? "Remove from bookmarks" : "Add to bookmarks"}
-          >
-            {isBookmarked ? (
-              <BookmarkCheck className="h-6 w-6 text-primary" />
-            ) : (
-              <Bookmark className="h-6 w-6 text-gray-500" />
-            )}
-          </button>
-          <Link href={`/interested/${id}`}>
-            <Button className="bg-primary hover:bg-primary/90">
-              I'm Interested
-            </Button>
-          </Link>
+    <div className="min-h-screen bg-[#f4f9ff]">
+      <main className="container mx-auto px-4 py-6">
+        <Link href="/discover" className="inline-flex items-center text-[#0061e0] mb-6">
+          <ArrowLeft size={16} className="mr-1" />
+          Back to listings
+        </Link>
+
+        {/* Property Header */}
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-[#0d263b]">{property.title}</h1>
+          <div className="flex items-center mt-1 text-[#7c8893]">
+            <MapPin size={16} className="mr-1" />
+            <span className="text-sm">{property.location}</span>
+          </div>
         </div>
-      </div>
 
-      {/* Image */}
-      <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
-        <img
-          src={property.image_url}
-          alt={property.title}
-          className="w-full h-96 object-cover"
-        />
-      </div>
-
-      {/* Basic Details */}
-      <div className="grid md:grid-cols-2 gap-6 mb-10">
-        <div className="space-y-2">
-          <p><strong>📍 Location:</strong> {property.location}</p>
-          <p><strong>🏙️ Town:</strong> {property.town}</p>
-          <p><strong>🏠 Type:</strong> {property.type}</p>
+        {/* Property Image */}
+        <div className="relative mb-8 rounded-lg overflow-hidden">
+          <Image src={property.image || "/placeholder.svg"} alt="Property" width={800} height={400} className="w-full object-cover rounded-lg" />
         </div>
-        <div className="space-y-2">
-          <p><strong>💲 Price:</strong> ${property.price.toLocaleString()}</p>
-          <p><strong>🧭 Latitude:</strong> {property.latitude}</p>
-          <p><strong>🧭 Longitude:</strong> {property.longitude}</p>
+
+        {/* Favorite Button */}
+        <div className="absolute top-4 right-4 flex space-x-2">
+          <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
+            <motion.div whileTap={{ scale: 1.7 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Heart size={120} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"} />
+            </motion.div>
+          </Button>
         </div>
-      </div>
 
-      {/* Description */}
-      <div className="mb-12">
-        <h2 className="text-2xl font-semibold mb-2 text-gray-700">Description</h2>
-        <p className="text-gray-600 leading-relaxed">{property.description}</p>
-      </div>
+        {/* Property Stats */}
+        <div className="grid grid-cols-3 gap-4 mb-8">
+          <div className="bg-white p-4 rounded-lg text-center">
+            <div className="text-xl font-bold text-[#0d263b]">{property.town}</div>
+            <div className="text-sm text-[#7c8893]">Town</div>
+          </div>
+          <div className="bg-white p-4 rounded-lg text-center">
+            <div className="text-xl font-bold text-[#0d263b]">{property.type}</div>
+            <div className="text-sm text-[#7c8893]">Type</div>
+          </div>
+        </div>
 
-      {/* Amenities Nearby */}
-      <div className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4 text-gray-700">🛍️ Amenities Nearby</h2>
-        {amenities.length > 0 ? (
-          <ul className="grid grid-cols-2 md:grid-cols-3 gap-4 text-gray-600 list-disc pl-5">
-            {amenities.map((amenity, idx) => (
-              <li key={idx}>{amenity.name} ({amenity.distance})</li>
-            ))}
-          </ul>
-        ) : (
-          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1 p-4 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center mb-2">
-                  <img src="/school.png" alt="School" className="w-6 h-6 mr-2" />
-                  <h3 className="font-semibold">Schools</h3>
-                </div>
-                <p className="text-gray-600 text-sm">Data for nearby schools will be available soon.</p>
+        {/* Tabs */}
+        <Tabs defaultValue="details" className="mb-8">
+          <TabsList className="w-full bg-white mb-4">
+            <TabsTrigger value="details" className="flex-1">
+              Details
+            </TabsTrigger>
+            <TabsTrigger value="amenities" className="flex-1">
+              Amenities
+            </TabsTrigger>
+            <TabsTrigger value="map" className="flex-1">
+              Map
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="details" className="bg-white p-6 rounded-lg">
+            <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Property Details</h2>
+            <p className="text-[#7c8893] mb-4">{property.description}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+              <div>
+                <h3 className="font-medium mb-2">Property Features</h3>
+                <ul className="space-y-1 text-[#7c8893]">
+                  <li>Central air conditioning</li>
+                  <li>In-unit laundry</li>
+                  <li>Hardwood floors</li>
+                  <li>Stainless steel appliances</li>
+                  <li>Walk-in closets</li>
+                </ul>
               </div>
-              
-              <div className="flex-1 p-4 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center mb-2">
-                  <img src="/food.png" alt="Food" className="w-6 h-6 mr-2" />
-                  <h3 className="font-semibold">Dining</h3>
-                </div>
-                <p className="text-gray-600 text-sm">Data for nearby restaurants will be available soon.</p>
-              </div>
-              
-              <div className="flex-1 p-4 bg-white rounded-lg shadow-sm">
-                <div className="flex items-center mb-2">
-                  <img src="/bus.png" alt="Transport" className="w-6 h-6 mr-2" />
-                  <h3 className="font-semibold">Transport</h3>
-                </div>
-                <p className="text-gray-600 text-sm">Data for nearby transport will be available soon.</p>
+              <div>
+                <h3 className="font-medium mb-2">Building Features</h3>
+                <ul className="space-y-1 text-[#7c8893]">
+                  <li>Doorman</li>
+                  <li>Elevator</li>
+                  <li>Fitness center</li>
+                  <li>Roof deck</li>
+                  <li>Package room</li>
+                </ul>
               </div>
             </div>
-          </div>
-        )}
-      </div>
-
-      {/* Resident Reviews */}
-      <div className="mb-12">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-semibold text-gray-700">📝 Resident Reviews</h2>
-          <Link href={`/submit_review?propertyId=${id}`}>
-            <Button variant="outline" className="flex items-center">
-              <Star className="h-4 w-4 mr-1" />
-              Write a Review
-            </Button>
-          </Link>
-        </div>
-        
-        {reviews.length > 0 ? (
-          <div className="space-y-4">
-            {reviews.map((review, idx) => (
-              <div
-                key={idx}
-                className="p-4 bg-gray-100 rounded-xl shadow"
-              >
-                <div className="flex items-center mb-2">
-                  <div className="flex">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <span key={index} className="text-yellow-400">
-                        {index < 4 ? "★" : "☆"}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="ml-2 text-sm text-gray-500">4.0/5.0</span>
-                </div>
-                <p className="text-gray-700 italic">"{review.content}"</p>
-                <p className="text-sm text-gray-500 mt-1">– {review.author}</p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-            <p className="text-gray-600">No reviews yet for this property. Be the first to share your experience!</p>
-          </div>
-        )}
-      </div>
-
-      {/* Similar Properties */}
-      <div className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4 text-gray-700">🏡 Similar Properties</h2>
-        {similarProperties.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {similarProperties.map((simProp) => (
-              <Link href={`/property/${simProp.id}`} key={simProp.id}>
-                <div
-                  className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-                >
-                  <img
-                    src={simProp.image_url}
-                    alt={simProp.title}
-                    className="w-full h-40 object-cover"
-                  />
-                  <div className="p-4">
-                    <h3 className="font-semibold text-lg text-gray-800">{simProp.title}</h3>
-                    <p className="text-sm text-gray-600">{simProp.town}</p>
-                  </div>
-                </div>
+            <div className="flex gap-4">
+              <Link href={`/interested/${property.id}`}>
+                <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">I'm Interested</Button>
               </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-            <p className="text-gray-600">Similar properties based on this location will be displayed here.</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-lg shadow-sm overflow-hidden">
-                  <div className="w-full h-40 bg-gray-200 animate-pulse"></div>
-                  <div className="p-4">
-                    <div className="h-5 bg-gray-200 rounded w-3/4 mb-2 animate-pulse"></div>
-                    <div className="h-4 bg-gray-200 rounded w-1/2 animate-pulse"></div>
-                  </div>
-                </div>
-              ))}
+              <Link href="/bookmarked">
+                <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">Bookmarked</Button>
+              </Link>
             </div>
-          </div>
-        )}
-      </div>
-      
+          </TabsContent>
+          <TabsContent value="amenities" className="bg-white p-6 rounded-lg">
+            <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Amenities</h2>
+            <p className="text-[#7c8893]">View all available amenities.</p>
+          </TabsContent>
+          <TabsContent value="map" className="bg-white p-6 rounded-lg">
+            <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Map</h2>
+            <p className="text-[#7c8893]">View location on map.</p>
+          </TabsContent>
+        </Tabs>
+
+        {/* Review Button */}
+        <Button onClick={handleReviewRedirect} className="bg-[#0061e0] hover:bg-[#0061e0]/90 mt-6">
+          Leave a Review
+        </Button>
+      </main>
     </div>
   );
 }
