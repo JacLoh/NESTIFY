@@ -1,14 +1,12 @@
 const pool = require("../config/db");
 
-const addProperty = async (title, location, price, description, imageUrl, type, latitude, longitude) => {
+const addProperty = async (...args) => {
     const [result] = await pool.query(
         "INSERT INTO properties (title, location, price, description, image_url, type, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        [title, location, price, description, imageUrl, type, latitude, longitude]
+        args
     );
     return result;
 };
-
-
 
 const getAllProperties = async (filters) => {
     let query = "SELECT * FROM properties WHERE 1=1";
@@ -32,24 +30,24 @@ const getAllProperties = async (filters) => {
     }
 
     query += " ORDER BY created_at DESC";
-
     const [rows] = await pool.query(query, values);
     return rows;
 };
 
-const getPropertyById = async (propertyId) => {
-    const [rows] = await pool.query("SELECT * FROM properties WHERE id = ?", [propertyId]);
+const getPropertyById = async (id) => {
+    const [rows] = await pool.query("SELECT * FROM properties WHERE id = ?", [id]);
     return rows[0];
 };
 
-const deleteProperty = async (propertyId) => {
-    await pool.query("DELETE FROM properties WHERE id = ?", [propertyId]);
+const deleteProperty = async (id) => {
+    await pool.query("DELETE FROM properties WHERE id = ?", [id]);
 };
-const updatePropertyById = async (id, title, location, price, description, imageUrl, type, latitude, longitude) => {
+
+const updatePropertyById = async (id, ...args) => {
     await pool.query(
         "UPDATE properties SET title=?, location=?, price=?, description=?, image_url=?, type=?, latitude=?, longitude=? WHERE id=?",
-        [title, location, price, description, imageUrl, type, latitude, longitude, id]
+        [...args, id]
     );
 };
 
-module.exports = { addProperty, getAllProperties, getPropertyById, deleteProperty };
+module.exports = { addProperty, getAllProperties, getPropertyById, deleteProperty, updatePropertyById };

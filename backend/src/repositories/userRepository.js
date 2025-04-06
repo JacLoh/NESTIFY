@@ -13,4 +13,9 @@ const getUserByEmail = async (email) => {
     return rows[0];
 };
 
-module.exports = { createUser, getUserByEmail };
+const isAdminEmail = async (email) => {
+    const [rows] = await pool.query("SELECT * FROM admins WHERE email = ?", [email]);
+    return rows.length > 0;
+};
+
+module.exports = { createUser, getUserByEmail, isAdminEmail };
