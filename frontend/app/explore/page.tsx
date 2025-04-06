@@ -25,7 +25,7 @@ interface Amenity {
   name: string;
   lat: number;
   lon: number;
-  type?: 'school' | 'food' | 'bus';
+  type?: 'school' | 'food' | 'bus' | 'mrt';
 }
 
 interface Amenities {
@@ -131,7 +131,7 @@ export default function ExplorePage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5001/api/properties");
+        const response = await fetch("http://localhost:5000/api/properties");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -404,7 +404,27 @@ const toggleAmenity = (amenityType: keyof typeof activeAmenities) => {
           );
           return distance <= distanceRange;
         })
-        .map(item => ({ ...item, type: type as 'school' | 'food' | 'bus' }));
+        .map(item => {
+          // Map the amenity type to the correct icon type
+          let iconType: 'school' | 'food' | 'bus' | 'mrt';
+          switch (type) {
+            case 'schools':
+              iconType = 'school';
+              break;
+            case 'foodPlaces':
+              iconType = 'food';
+              break;
+            case 'busStops':
+              iconType = 'bus';
+              break;
+            case 'mrtStations':
+              iconType = 'mrt';
+              break;
+            default:
+              iconType = 'school'; // fallback
+          }
+          return { ...item, type: iconType };
+        });
 
       newDisplayedAmenities = [...newDisplayedAmenities, ...nearbyAmenities];
     }

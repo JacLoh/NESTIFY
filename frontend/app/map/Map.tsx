@@ -20,7 +20,7 @@ interface Amenity {
   name: string;
   lat: number;
   lon: number;
-  type?: 'school' | 'food' | 'bus';
+  type?: 'school' | 'food' | 'bus' | 'mrt';
 }
 
 interface MapProps {
@@ -90,6 +90,12 @@ export default function Map({
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34]
+      }),
+      mrt: L.icon({
+        iconUrl: '/mrt.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
       })
     };
 
@@ -123,7 +129,9 @@ export default function Map({
       `;
       
       console.log("Adding marker for amenity at coordinates:", amenity.lat, amenity.lon);
-      const marker = L.marker([amenity.lat, amenity.lon], { icon: icons[amenity.type || 'property'] || icons.property })
+      const marker = L.marker([amenity.lat, amenity.lon], { 
+        icon: amenity.type ? icons[amenity.type] : icons.property 
+      })
         .addTo(mapInstanceRef.current!)
         .bindPopup(popupContent);
 
