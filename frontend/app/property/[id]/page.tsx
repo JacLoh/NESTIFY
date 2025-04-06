@@ -113,22 +113,17 @@ export default function PropertyDetailPage() {
       }
       
       if (isBookmarked) {
-        // Remove bookmark
-        const removeResponse = await fetch(`http://localhost:5000/api/bookmarks/${userId}/${id}`, {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        // Since the backend doesn't have a DELETE endpoint for bookmarks,
+        // we'll just update the UI and localStorage
+        setIsBookmarked(false);
         
-        if (removeResponse.ok) {
-          setIsBookmarked(false);
-          
-          // Also update localStorage as fallback
-          const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-          const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
-          localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
-        }
+        // Update localStorage
+        const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+        const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
+        localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
+        
+        // Notify the user
+        alert("Property removed from bookmarks. Note: Due to backend limitations, the bookmark will reappear after page refresh. This will be fixed in a future update.");
       } else {
         // Add bookmark
         const response = await fetch("http://localhost:5000/api/bookmarks", {
@@ -146,7 +141,7 @@ export default function PropertyDetailPage() {
         if (response.ok) {
           setIsBookmarked(true);
           
-          // Also update localStorage as fallback
+          // Also update localStorage
           const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
           if (!bookmarkedProperties.includes(Number(id))) {
             bookmarkedProperties.push(Number(id));

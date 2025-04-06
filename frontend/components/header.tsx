@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Bookmark, Star, Calculator } from "lucide-react";
+import { User, LogOut, Bookmark, Star, Calculator, BookOpen } from "lucide-react";
 
 export default function Header() {
   const router = useRouter();
@@ -65,7 +65,7 @@ export default function Header() {
         <Link href="/" className="text-sm font-medium hover:text-primary">Home</Link>
         <Link href="/discover" className="text-sm font-medium hover:text-primary">Properties</Link>
         <Link href="/explore" className="text-sm font-medium hover:text-primary">Estates</Link>
-        <Link href="/contact" className="text-sm font-medium hover:text-primary">Contact Us</Link>
+        <Link href="/blog" className="text-sm font-medium hover:text-primary">Blog</Link>
       </nav>
 
       <div className="relative flex items-center">
@@ -121,12 +121,12 @@ export default function Header() {
                     My Bookmarks
                   </Link>
                   <Link 
-                    href="/review" 
+                    href="/my-blogs" 
                     className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
                     onClick={() => setShowAccountDropdown(false)}
                   >
-                    <Star className="h-4 w-4 mr-2" />
-                    My Reviews
+                    <BookOpen className="h-4 w-4 mr-2" />
+                    My Blogs
                   </Link>
                   <Link 
                     href="/finance" 

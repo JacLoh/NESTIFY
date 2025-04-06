@@ -12,6 +12,7 @@ import {
   Bookmark,
   Star,
   MessageSquare,
+  BookOpen,
 } from "lucide-react";
 
 interface Property {
@@ -201,15 +202,125 @@ export default function HomePage() {
           </div>
         </Link>
 
-        <Link href="/review">
+        <Link href="/my-blogs">
           <div className="bg-[#f8fafc] p-6 rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center">
-            <Star className="h-8 w-8 text-[#0061e0] mx-auto mb-2" />
-            <h3 className="font-semibold text-[#0d263b] mb-1">My Reviews</h3>
+            <BookOpen className="h-8 w-8 text-[#0061e0] mx-auto mb-2" />
+            <h3 className="font-semibold text-[#0d263b] mb-1">My Blogs</h3>
             <p className="text-sm text-gray-600">
-              Manage your property reviews
+              View and manage your blog posts
             </p>
           </div>
         </Link>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="bg-white rounded-lg p-6 mb-12">
+        <h2 className="text-xl font-semibold text-[#0d263b] mb-4">Frequently Asked Questions</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 className="font-medium mb-2">How do I schedule a property viewing?</h3>
+            <p className="text-[#7c8893]">
+              You can schedule a viewing by clicking the "I'm Interested" button on any property listing, or by
+              contacting our team directly.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-medium mb-2">What documents do I need to rent a property?</h3>
+            <p className="text-[#7c8893]">
+              Typically, you'll need proof of income, identification, references, and a security deposit to rent a
+              property.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-medium mb-2">How long does the buying process take?</h3>
+            <p className="text-[#7c8893]">
+              The buying process can take anywhere from 30-90 days, depending on financing, inspections, and other
+              factors.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-medium mb-2">Do you offer virtual tours?</h3>
+            <p className="text-[#7c8893]">
+              Yes, many of our properties offer virtual tours. Look for the virtual tour icon on property listings.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Us Section */}
+      <section className="mb-12 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl overflow-hidden shadow-lg">
+        <div className="container mx-auto px-4 py-12">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-[#0d263b] mb-2">Contact Us</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Have questions or need assistance? Our team is here to help you with all your property needs.
+            </p>
+          </div>
+
+          <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-sm">
+            <form className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="John Doe"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="john@example.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  id="subject"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="How can we help you?"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  rows={5}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Your message here..."
+                  required
+                ></textarea>
+              </div>
+
+              <div className="text-center">
+                <Button className="bg-[#0061e0] hover:bg-blue-700 text-white px-8 py-2 rounded-md">
+                  <MessageSquare className="h-4 w-4 mr-2" />
+                  Send Message
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
       </section>
     </main>
   );
