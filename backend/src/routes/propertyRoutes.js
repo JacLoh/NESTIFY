@@ -1,13 +1,20 @@
 const express = require("express");
-const { createProperty, listProperties, getPropertyDetails, removeProperty, updateProperty } = require("../controllers/propertyController");
+const {
+    create,
+    list,
+    get,
+    remove,
+    update
+} = require("../controllers/propertyController");
+
 const { verifyAdmin } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-router.get("/", listProperties); 
-router.get("/:propertyId", getPropertyDetails);
-router.post("/", verifyAdmin, createProperty);
-router.delete("/:propertyId", verifyAdmin, removeProperty);
-router.put("/:propertyId", verifyAdmin, updateProperty);
+router.get("/", list);
+router.get("/:propertyId", get);
+router.post("/", verifyAdmin, create);
+router.delete("/:propertyId", verifyAdmin, remove);
+router.put("/:propertyId", verifyAdmin, update);
 
 module.exports = router;

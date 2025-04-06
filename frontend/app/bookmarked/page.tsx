@@ -50,7 +50,7 @@ export default function BookmarkedPage() {
       router.push("/login");
       return;
     }
-
+  
     try {
       const res = await fetch("http://localhost:5000/api/bookmarks", {
         method: "DELETE",
@@ -60,18 +60,18 @@ export default function BookmarkedPage() {
         },
         body: JSON.stringify({ userId, propertyId }),
       });
-
+  
       if (!res.ok) {
         throw new Error("Failed to remove bookmark");
       }
-
-      // Remove the property from local state
+  
       setBookmarks((prev) => prev.filter((item) => item.id !== propertyId));
     } catch (error) {
       console.error("Error removing bookmark:", error);
       setError("Could not remove bookmark. Please try again.");
     }
   };
+  
 
   return (
     <div className="container mx-auto px-4 py-8">

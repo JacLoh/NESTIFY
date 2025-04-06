@@ -20,7 +20,7 @@ const removeBookmark = async (userId, propertyId) => {
 const getBookmarks = async (userId) => {
   const [rows] = await pool.query(
     `SELECT properties.* 
-     FROM bookmarks 
+     FROM bookmarks    
      JOIN properties ON bookmarks.property_id = properties.id 
      WHERE bookmarks.user_id = ?`,
     [userId]
@@ -28,7 +28,6 @@ const getBookmarks = async (userId) => {
   return rows;
 };
 
-// Check if a property is already bookmarked by the user
 const isBookmarked = async (userId, propertyId) => {
   const [rows] = await pool.query(
     "SELECT * FROM bookmarks WHERE user_id = ? AND property_id = ?",
@@ -37,9 +36,4 @@ const isBookmarked = async (userId, propertyId) => {
   return rows.length > 0;
 };
 
-module.exports = {
-  addBookmark,
-  removeBookmark,
-  getBookmarks,
-  isBookmarked,
-};
+module.exports = { addBookmark, getBookmarks, isBookmarked, removeBookmark };
