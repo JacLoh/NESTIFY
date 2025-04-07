@@ -42,6 +42,9 @@ export default function LoginPage() {
         <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <button type="submit">Login</button>
       </form>
+      <p className="auth-forgot-password">
+      <a href="/resetpw">Forgot Password?</a>
+    </p>
     </div>
   );
 }

@@ -17,6 +17,20 @@ export default function RegisterPage() {
 
   const [error, setError] = useState("");
 
+  const isStrongPassword = (password: string) => {
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+    return regex.test(password);
+  };
+
+  const getPasswordStrengthMessage = (password: string) => {
+    if (password.length < 8) return "Password must be at least 8 characters long.";
+    if (!/[a-z]/.test(password)) return "Add at least one lowercase letter.";
+    if (!/[A-Z]/.test(password)) return "Add at least one uppercase letter.";
+    if (!/\d/.test(password)) return "Add at least one number.";
+    if (!/[\W_]/.test(password)) return "Add at least one special character.";
+    return "";
+  };
+
   // Handle form input
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,6 +39,12 @@ export default function RegisterPage() {
   // Handle form submit
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isStrongPassword(form.password)) {
+      setError(
+        "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character."
+      );
+      return;
+    }
     try {
       // 
       await axios.post("/auth/register", form);
@@ -33,6 +53,8 @@ export default function RegisterPage() {
       setError(err.response?.data?.message || err.message || "Registration failed");
     }
   };
+
+
 
   return (
     <div className="auth-container">
@@ -76,7 +98,16 @@ export default function RegisterPage() {
           required
         />
 
-        <button type="submit">Register</button>
+        {/* Show live feedback */}
+        {form.password && (
+          <p style={{ color: isStrongPassword(form.password) ? "green" : "red" }}>
+            {getPasswordStrengthMessage(form.password) || "Password is strong!"}
+          </p>
+        )}
+
+        <button type="submit" disabled={!isStrongPassword(form.password)}>
+          Register
+        </button>
       </form>
     </div>
   );

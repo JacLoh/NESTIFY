@@ -1,4 +1,4 @@
-const { registerUser, loginUser } = require("../services/authService");
+const { registerUser, loginUser, updateUserPassword } = require("../services/authService");
 
 const register = async (req, res) => {
     try {
@@ -20,4 +20,15 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { register, login };
+const resetPassword = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    await updateUserPassword(email, newPassword);
+    res.json({ message: "Password has been reset successfully." });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+
+module.exports = { register, login, resetPassword };
