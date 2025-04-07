@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { getUserByEmail, createUser, isAdminEmail,updatePassword } = require("../repositories/userRepository");
+const { getUserByEmail, createUser, isAdminEmail, updatePassword } = require("../repositories/userRepository");
 
 const registerUser = async (firstName, lastName, email, password) => {
     const existingUser = await getUserByEmail(email);
@@ -38,10 +38,10 @@ const loginUser = async (email, password) => {
 
 const updateUserPassword = async (email, newPassword) => {
     try {
-        await updatePassword(email, newPassword);
+        return await updatePassword(email, newPassword);
         console.log("Password updated successfully");
       } catch (err) {
-        console.error(err.message);
+        throw new Error (err.message);
       }
 };
 
