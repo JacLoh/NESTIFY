@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -12,21 +12,16 @@ import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 import emailjs from "emailjs-com"
+import { useParams } from 'next/navigation'
 
-export default function InterestedPage({ params }: { params: { id: string } }) {
-  // This would normally fetch the property data based on the ID
-  const property = {
-    id: params.id,
-    title: "Pearl St, 98, 121 Pearl St, Apt 4",
-    location: "New York, NY",
-    price: 2800000,
-    bedrooms: 3,
-    bathrooms: 2,
-    sqft: 1400,
-    imageUrl: "/placeholder.svg?height=200&width=400",
-  }
+export default function InterestedPage() {
+  const params = useParams()
+  const propertyId = params?.id as string
 
-  // Form state
+  // All state declarations
+  const [property, setProperty] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -39,10 +34,48 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
     contactMethod: "email",
     message: "",
     termsAccepted: false,
-  })
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Form validation state
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  // Fetch property data
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        const response = await fetch(`http://localhost:5001/api/properties/${propertyId}`, {
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          mode: 'cors'
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to fetch property: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log('Property data:', data);
+        setProperty(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to fetch property");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperty();
+  }, [propertyId]);
+
+  if (loading) {
+    return <div className="container mx-auto p-6">Loading property details...</div>;
+  }
+
+  if (error) {
+    return <div className="container mx-auto p-6 text-red-500">Error: {error}</div>;
+  }
+
+  if (!property) {
+    return <div className="container mx-auto p-6">Property not found</div>;
+  }
 
   // Handle input changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -110,12 +143,12 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
     }
 
     const emailParams = {
-      property_title: property.title,
-      property_location: property.location,
-      property_price: property.price.toLocaleString(),
-      property_bedrooms: property.bedrooms,
-      property_bathrooms: property.bathrooms,
-      property_sqft: property.sqft,
+      property_title: property.name || 'Property',
+      property_location: `${property.address || ''}, ${property.postalCode || ''}`,
+      property_price: property.price ? property.price.toLocaleString() : 'Price on request',
+      property_bedrooms: property.numBedrooms || 'N/A',
+      property_bathrooms: property.numBathrooms || 'N/A',
+      property_sqft: property.floorSize ? `${property.floorSize} sqft` : 'N/A',
       first_name: formData.firstName,
       last_name: formData.lastName,
       email: formData.email,
@@ -164,24 +197,27 @@ export default function InterestedPage({ params }: { params: { id: string } }) {
           <div className="bg-white rounded-lg overflow-hidden sticky top-20">
             <div className="relative h-48">
               <Image
-                src={property.imageUrl || "/placeholder.svg"}
-                alt={property.title}
+                src={property.image_url || "/placeholder.svg"}
+                alt={property.title || 'Property'}
                 width={400}
                 height={200}
                 className="w-full h-full object-cover"
+                priority
               />
             </div>
             <div className="p-4">
-              <h2 className="font-semibold text-lg mb-1">{property.title}</h2>
+              <h2 className="font-semibold text-lg mb-1">{property.title || 'Property'}</h2>
               <div className="flex items-center text-[#7c8893] text-sm mb-2">
                 <MapPin size={14} className="mr-1" />
-                <span>{property.location}</span>
+                <span>{property.location || 'Location not available'}</span>
               </div>
-              <div className="text-[#f6363a] font-semibold mb-3">${property.price.toLocaleString()}</div>
+              <div className="text-[#f6363a] font-semibold mb-3">
+                {property.price ? `$${property.price}` : 'Price on request'}
+              </div>
               <div className="flex justify-between text-sm text-[#7c8893] mb-4">
-                <div>{property.bedrooms} Beds</div>
-                <div>{property.bathrooms} Baths</div>
-                <div>{property.sqft} Sq Ft</div>
+                <div>{property.bedrooms || 'N/A'} Beds</div>
+                <div>{property.bathrooms || 'N/A'} Baths</div>
+                <div>{property.floor_size ? `${property.floor_size} sqft` : 'N/A'}</div>
               </div>
               <Link href={`/property/${property.id}`}>
                 <Button variant="outline" size="sm" className="w-full">
