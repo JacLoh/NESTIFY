@@ -31,6 +31,10 @@ export default function DiscoverPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
+
   useEffect(() => {
     const fetchProperties = async () => {
       setLoading(true);
@@ -74,6 +78,30 @@ export default function DiscoverPage() {
       (selectedPriceMax === "" || property.price <= parseInt(selectedPriceMax))
     );
   });
+
+  // Get the current page's properties
+  const indexOfLastProperty = currentPage * itemsPerPage;
+  const indexOfFirstProperty = indexOfLastProperty - itemsPerPage;
+  const currentProperties = filteredProperties.slice(indexOfFirstProperty, indexOfLastProperty);
+  const totalPages = filteredProperties.length>0? Math.ceil(filteredProperties.length / itemsPerPage):1;
+
+  // Pagination handlers
+  const handleNext = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const handlePageClick = (page: number) => {
+    setCurrentPage(page);
+  };
+
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -151,8 +179,8 @@ export default function DiscoverPage() {
       {/* Property List */}
       {!loading && !error && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredProperties.length > 0 ? (
-            filteredProperties.map((property) => (
+          {currentProperties.length > 0 ? (
+            currentProperties.map((property) => (
               <PropertyCard 
                 key={property.id} 
                 {...property}
@@ -171,23 +199,27 @@ export default function DiscoverPage() {
       {/* Pagination */}
       <div className="mt-8 flex justify-center">
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled>
+          <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={handlePrevious}>
             Previous
           </Button>
-          <Button variant="outline" size="sm" className="bg-primary text-white">
-            1
-          </Button>
-          <Button variant="outline" size="sm">
-            2
-          </Button>
-          <Button variant="outline" size="sm">
-            3
-          </Button>
-          <Button variant="outline" size="sm">
+
+          {[...Array(totalPages)].map((_, index) => (
+            <Button
+              key={index}
+              variant="outline"
+              size="sm"
+              className={currentPage === index + 1 ? "bg-primary text-white" : ""}
+              onClick={() => handlePageClick(index + 1)}
+            >
+              {index + 1}
+            </Button>
+          ))}
+
+          <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={handleNext}>
             Next
           </Button>
         </div>
       </div>
     </main>
-  )
+  );
 }
