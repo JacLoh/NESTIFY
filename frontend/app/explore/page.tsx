@@ -52,6 +52,8 @@ const PropertyCard = ({
   bedrooms = 0, 
   bathrooms = 0, 
   sqft = 0,
+  description,
+  image_url,
   onClick,
   isSelected = false
 }: {
@@ -61,9 +63,15 @@ const PropertyCard = ({
   bedrooms?: number;
   bathrooms?: number;
   sqft?: number;
+  description:string;
+  image_url:string;
   onClick?: () => void;
   isSelected?: boolean;
 }) => {
+  // Format price with commas
+  const formattedPrice = new Intl.NumberFormat("en-US", {
+    currency: "SGD",
+  }).format(price);
   return (
     <div 
       className={`
@@ -73,13 +81,19 @@ const PropertyCard = ({
       `}
       onClick={onClick}
     >
-      <div className="h-48 bg-gray-200 relative">
+      {/* Display the property image */}
+      <div className="h-48 relative">
+        <img 
+          src={image_url}  // Set the image source to the image_url prop
+          alt={title}
+          className="w-full h-full object-cover"
+        />
         {/* Placeholder for property image */}
         <div className={`
           absolute bottom-2 right-2 px-2 py-1 rounded text-sm font-medium
           ${isSelected ? 'bg-[#0061e0] text-white' : 'bg-[#0061e0] text-white'}
         `}>
-          ${price.toLocaleString()}
+          ${formattedPrice}
         </div>
       </div>
       <div className="p-4">
@@ -88,9 +102,7 @@ const PropertyCard = ({
         </h3>
         <p className="text-[#7c8893] text-sm mb-3">{location}</p>
         <div className="flex text-sm text-[#7c8893] justify-between">
-          <span>{bedrooms} Beds</span>
-          <span>{bathrooms} Baths</span>
-          <span>{sqft} sqft</span>
+        <p className="text-[#7c8893] text-sm">{description}</p> {/* Assuming description is passed as a prop */}
         </div>
       </div>
     </div>
