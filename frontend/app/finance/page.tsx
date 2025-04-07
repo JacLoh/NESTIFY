@@ -44,6 +44,16 @@ export default function FinanceManagementPage() {
     setShowResults(false);
   };
   
+  const isIncomeCeilingExceeded = () => {
+    const income = Number(monthlyIncome);
+    if (individualRole === "family") {
+      return income > 14000;
+    } else if (individualRole === "single") {
+      return income > 7000;
+    }
+    return false;
+  };
+
   const handleIncomeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMonthlyIncome(e.target.value === "" ? "" : Number(e.target.value));
     setShowResults(false);
@@ -295,12 +305,17 @@ export default function FinanceManagementPage() {
                     className="w-full"
                     placeholder="Enter your monthly income"
                   />
-                  <p className="text-xs text-gray-500">
+                  <p className={`text-xs ${isIncomeCeilingExceeded() ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
                     {individualRole === "family" 
                       ? "Family income ceiling: S$14,000" 
                       : individualRole === "single" 
                         ? "Single income ceiling: S$7,000" 
                         : "Income ceiling depends on your purchase type"}
+                    {isIncomeCeilingExceeded() && (
+                      <span className="block mt-1">
+                        ⚠️ Your income exceeds the ceiling. You are not eligible for housing grants.
+                      </span>
+                    )}
                   </p>
                 </div>
 
@@ -385,8 +400,9 @@ export default function FinanceManagementPage() {
             </CardContent>
             <CardFooter className="flex justify-center border-t pt-6 bg-gray-50">
               <Button 
-                className="bg-[#0061e0] hover:bg-blue-700 text-white px-8 py-2 rounded-md"
+                className={`${isIncomeCeilingExceeded() ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#0061e0] hover:bg-blue-700'} text-white px-8 py-2 rounded-md`}
                 onClick={calculateGrantEligibility}
+                disabled={isIncomeCeilingExceeded()}
               >
                 Calculate Eligibility
               </Button>
