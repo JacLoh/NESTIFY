@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { getUserByEmail, createUser, isAdminEmail } = require("../repositories/userRepository");
+const { getUserByEmail, createUser, isAdminEmail, updatePassword } = require("../repositories/userRepository");
 
 const registerUser = async (firstName, lastName, email, password) => {
     const existingUser = await getUserByEmail(email);
@@ -12,14 +12,17 @@ const registerUser = async (firstName, lastName, email, password) => {
     const isAdmin = await isAdminEmail(email);
     const role = isAdmin ? "admin" : "user";
 
-    await createUser(firstName, lastName, email, hashedPassword, role);
+    await createUser(firstName, lastName, email, hashedPassword,role);
     return role;
 };
 
 const loginUser = async (email, password) => {
     const user = await getUserByEmail(email);
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-        throw new Error("Invalid email or password");
+    if (!user){
+        throw new Error("User not found");
+    }
+    if(!(await bcrypt.compare(password, user.password))){
+        throw new Error ("Invalid credentials");
     }
 
     const isAdmin = await isAdminEmail(email);
@@ -33,4 +36,13 @@ const loginUser = async (email, password) => {
     return { token, role, userId: user.id };
 };
 
-module.exports = { registerUser, loginUser };
+const updateUserPassword = async (email, newPassword) => {
+    try {
+        return await updatePassword(email, newPassword);
+        console.log("Password updated successfully");
+      } catch (err) {
+        throw new Error (err.message);
+      }
+};
+
+module.exports = { registerUser, loginUser, updateUserPassword };

@@ -29,7 +29,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
       try {
         setLoading(true);
         // In a real app, you would fetch from your API
-        // const response = await fetch(`http://localhost:5000/api/blogs/${params.id}`);
+        // const response = await fetch(`http://localhost:5001/api/blogs/${params.id}`);
         // if (!response.ok) throw new Error("Failed to fetch blog");
         // const data = await response.json();
         // setBlog(data);
@@ -104,7 +104,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
     try {
       if (isBookmarked) {
         // In a real app, you would call your API
-        // await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}/${blogId}`, {
+        // await fetch(`http://localhost:5001/api/blog-bookmarks/${userId}/${blogId}`, {
         //   method: "DELETE",
         //   headers: {
         //     Authorization: `Bearer ${token}`,
@@ -119,7 +119,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
         );
       } else {
         // In a real app, you would call your API
-        // await fetch("http://localhost:5000/api/blog-bookmarks", {
+        // await fetch("http://localhost:5001/api/blog-bookmarks", {
         //   method: "POST",
         //   headers: {
         //     "Content-Type": "application/json",
