@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "../lib/axiosInstance";
+import { Trash2 } from "lucide-react";
 
 
 interface PropertyInput {
@@ -215,9 +216,9 @@ export default function AdminPage() {
             </div>
             <button
               onClick={() => handleDelete(p.id)}
-              className="text-red-500 hover:underline font-medium"
+              className="text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-red-100 transition-colors"
             >
-              Delete
+              <Trash2 className="h-5 w-5" />
             </button>
           </li>
         ))}
