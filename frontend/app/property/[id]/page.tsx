@@ -1,16 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
-import Link from "next/link";
-import { MapPin, Heart, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import React from "react";
-import { motion } from "framer-motion";
-import dynamic from "next/dynamic";
 
-// Import the Map component dynamically to avoid SSR issues
+import { useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/app/map/Map"), { ssr: false });
 
 interface Amenity {
@@ -18,7 +14,7 @@ interface Amenity {
   name: string;
   lat: number;
   lon: number;
-  type?: 'school' | 'food' | 'bus' | 'mrt';
+  type?: "school" | "food" | "bus" | "mrt";
 }
 
 interface Amenities {
@@ -28,57 +24,83 @@ interface Amenities {
   mrtStations?: Amenity[];
 }
 
+interface Property {
+  id: number;
+  title: string;
+  location: string;
+  town: string;
+  price: number;
+  description: string;
+  image_url: string;
+  type: string;
+  latitude: number;
+  longitude: number;
+}
+
 interface Feature {
-  properties: {
-    Description: string;
-  }
-  Description: string
-  geometry: {
-    coordinates: number[] | number[][] | number[][][];
-  }
-  coordinates?: number[] | number[][] | number[][][]
+  properties: { Description: string };
+  geometry: { coordinates: any };
 }
 
-// Function to calculate distance between two points using Haversine formula
-function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371; // Earth's radius in kilometers
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return R * c; // Distance in kilometers
-}
-
-// Function to filter amenities within radius
-function filterByDistance(
-  amenities: Array<{ lat: number; lon: number } & Record<string, any>>,
-  propertyLat: number,
-  propertyLon: number,
-  radiusKm: number = 5
-): typeof amenities {
-  return amenities.filter(amenity => 
-    calculateDistance(propertyLat, propertyLon, amenity.lat, amenity.lon) <= radiusKm
-  );
-}
-
-export default function PropertyDetailPage({ params }: { params?: { id?: string } }) {
+export default function PropertyDetailPage() {
+  const { id } = useParams();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const propertyId = params?.id ?? searchParams.get("id");
-  const [property, setProperty] = useState<any>(null);
-  const [favorites, setFavorites] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [property, setProperty] = useState<Property | null>(null);
   const [amenities, setAmenities] = useState<Amenities>({
     schools: [],
     foodPlaces: [],
     busStops: [],
-    mrtStations: []
+    mrtStations: [],
   });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [isBookmarked, setIsBookmarked] = useState(false);
   const [amenitiesLoading, setAmenitiesLoading] = useState(false);
+
+  function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
+    if (!token || !userId) {
+      router.push("/login");
+      return;
+    }
+
+    const fetchPropertyData = async () => {
+      try {
+        const [propertyRes, bookmarkRes] = await Promise.all([
+          fetch(`http://localhost:5001/api/properties/${id}`),
+          fetch(`http://localhost:5001/api/bookmarks/check/${userId}/${id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+
+        if (!propertyRes.ok) throw new Error("Failed to fetch property.");
+        const propertyData = await propertyRes.json();
+        setProperty(propertyData);
+
+        if (bookmarkRes.ok) {
+          const bookmarkData = await bookmarkRes.json();
+          setIsBookmarked(bookmarkData.isBookmarked);
+        }
+      } catch (err) {
+        setError("Error loading property data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPropertyData();
+  }, [id, router]);
 
   async function fetchHawkerCentres() {
     try {
@@ -296,172 +318,71 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
     }
   }, [property]);
 
-  // Fetch property details
-  useEffect(() => {
-    const fetchProperty = async () => {
-      if (!propertyId) {
-        console.error("Property ID is undefined.");
-        setLoading(false);
-        setError("Invalid property ID.");
-        return;
-      }
+  const handleBookmark = async () => {
+    const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
 
-      // Fetch property details
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(`http://localhost:5001/api/properties/${propertyId}`);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
+    if (!token || !userId) return router.push("/login");
+
+    if (isBookmarked) {
+      setIsBookmarked(false);
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+      const updated = bookmarks.filter((pid: number) => pid !== Number(id));
+      localStorage.setItem("bookmarkedProperties", JSON.stringify(updated));
+    } else {
+      const res = await fetch("http://localhost:5001/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ userId, propertyId: id }),
+      });
+      if (res.ok) {
+        setIsBookmarked(true);
+        const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+        if (!bookmarks.includes(Number(id))) {
+          bookmarks.push(Number(id));
+          localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
         }
-
-        const data = await response.json();
-        console.log("Fetched property details:", data);
-
-        if (data) {
-          setProperty(data);
-        } else {
-          throw new Error("Invalid response format");
-        }
-      } catch (error) {
-        console.error("Error fetching property details:", error);
-        setError("Failed to load property details. Please try again.");
-      } finally {
-        setLoading(false);
       }
-    };
-
-    const storedFavorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-    setFavorites(storedFavorites);
-
-    fetchProperty();
-  }, [propertyId]); // Only rerun when propertyId changes
-
-  const isFavorited = favorites.some((fav) => fav.id === property?.id);
-
-  const toggleFavorite = () => {
-    setFavorites((prevFavorites) => {
-      let updatedFavorites;
-      if (isFavorited) {
-        updatedFavorites = prevFavorites.filter((fav) => fav.id !== property?.id);
-      } else {
-        updatedFavorites = [...prevFavorites, property];
-      }
-      
-      localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
-      return updatedFavorites;
-    });
+    }
   };
 
-  const handleReviewRedirect = () => {
-    console.log("Navigating to:", `/submit_review?propertyId=${property.id}`);
-    router.push(`/submit_review?propertyId=${property.id}`);
-  };
-
-  if (loading) {
-    return <div className="text-center py-10">Loading property details...</div>;
-  }
-
-  if (error) {
-    return <div className="text-center py-10 text-red-500">{error}</div>;
-  }
-
-  if (!property) {
-    return <div className="text-center py-10 text-red-500">Property not found.</div>;
-  }
+  if (loading) return <p className="text-center py-10 text-lg">Loading...</p>;
+  if (error || !property) return <p className="text-red-500 text-center py-10">{error || "Property not found"}</p>;
 
   return (
-    <div className="min-h-screen bg-[#f4f9ff]">
-      <main className="container mx-auto px-4 py-6">
-        <Link href="/discover" className="inline-flex items-center text-[#0061e0] mb-6">
-          <ArrowLeft size={16} className="mr-1" />
-          Back to listings
-        </Link>
-
-        {/* Property Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#0d263b]">{property.title}</h1>
-          <div className="flex items-center mt-1 text-[#7c8893]">
-            <MapPin size={16} className="mr-1" />
-            <span className="text-sm">{property.location}</span>
-          </div>
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-4xl font-bold text-gray-800">{property.title}</h1>
+        <div className="flex space-x-3">
+          <button onClick={handleBookmark} className="p-2 rounded-full hover:bg-gray-100 transition-colors">
+            {isBookmarked ? <BookmarkCheck className="h-6 w-6 text-primary" /> : <Bookmark className="h-6 w-6 text-gray-500" />}
+          </button>
         </div>
+      </div>
 
-        {/* Property Image */}
-        <div className="relative mb-8 rounded-lg overflow-hidden">
-          <Image src={property.image || "/placeholder.svg"} alt="Property" width={800} height={400} className="w-full object-cover rounded-lg" />
+      <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
+        <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover" />
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-6 mb-10">
+        <div className="space-y-2">
+          <p><strong>📍 Location:</strong> {property.location}</p>
+          <p><strong>🏠 Type:</strong> {property.type}</p>
+          <p><strong>💲 Price:</strong> ${property.price.toLocaleString()}</p>
         </div>
-
-        {/* Favorite Button */}
-        <div className="absolute top-4 right-4 flex space-x-2">
-          <Button onClick={toggleFavorite} size="icon" variant="secondary" className="bg-white/80 hover:bg-white rounded-full h-10 w-10">
-            <motion.div whileTap={{ scale: 1.7 }} transition={{ type: "spring", stiffness: 300 }}>
-              <Heart size={120} color={isFavorited ? "red" : "gray"} fill={isFavorited ? "red" : "none"} />
-            </motion.div>
-          </Button>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-semibold mb-2 text-gray-700">Description</h2>
+          <p className="text-gray-600 leading-relaxed">{property.description}</p>
         </div>
+      </div>
 
-        {/* Property Stats */}
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="bg-white p-4 rounded-lg text-center">
-            <div className="text-xl font-bold text-[#0d263b]">{property.town}</div>
-            <div className="text-sm text-[#7c8893]">Town</div>
-          </div>
-          <div className="bg-white p-4 rounded-lg text-center">
-            <div className="text-xl font-bold text-[#0d263b]">{property.type}</div>
-            <div className="text-sm text-[#7c8893]">Type</div>
-          </div>
-        </div>
+      <Tabs defaultValue="amenities" className="mb-10">
+        <TabsList className="w-full bg-white mb-4">
+          <TabsTrigger value="amenities" className="flex-1">Amenities</TabsTrigger>
+          <TabsTrigger value="map" className="flex-1">Map</TabsTrigger>
+        </TabsList>
 
-        {/* Tabs */}
-        <Tabs defaultValue="details" className="mb-8">
-          <TabsList className="w-full bg-white mb-4">
-            <TabsTrigger value="details" className="flex-1">
-              Details
-            </TabsTrigger>
-            <TabsTrigger value="amenities" className="flex-1">
-              Amenities
-            </TabsTrigger>
-            <TabsTrigger value="map" className="flex-1">
-              Map
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="details" className="bg-white p-6 rounded-lg">
-            <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Property Details</h2>
-            <p className="text-[#7c8893] mb-4">{property.description}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-              <div>
-                <h3 className="font-medium mb-2">Property Features</h3>
-                <ul className="space-y-1 text-[#7c8893]">
-                  <li>Central air conditioning</li>
-                  <li>In-unit laundry</li>
-                  <li>Hardwood floors</li>
-                  <li>Stainless steel appliances</li>
-                  <li>Walk-in closets</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-medium mb-2">Building Features</h3>
-                <ul className="space-y-1 text-[#7c8893]">
-                  <li>Doorman</li>
-                  <li>Elevator</li>
-                  <li>Fitness center</li>
-                  <li>Roof deck</li>
-                  <li>Package room</li>
-                </ul>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <Link href={`/interested/${property.id}`}>
-                <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">I'm Interested</Button>
-              </Link>
-              <Link href="/bookmarked">
-                <Button className="bg-[#0061e0] hover:bg-[#0061e0]/90">Bookmarked</Button>
-              </Link>
-            </div>
-          </TabsContent>
-          <TabsContent value="amenities" className="bg-white p-6 rounded-lg">
+        <TabsContent value="amenities" className="bg-white p-6 rounded-lg">
             <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Nearby Amenities</h2>
             {amenitiesLoading ? (
               <div className="text-center py-4">Loading amenities...</div>
@@ -473,7 +394,7 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
                   <ul className="space-y-2">
                     {amenities.schools.map(school => (
                       <li key={school.id} className="flex items-center space-x-2">
-                        <Image src="/school.png" width={20} height={20} alt="School icon" />
+        
                         <span>{school.name}</span>
                       </li>
                     ))}
@@ -486,7 +407,7 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
                   <ul className="space-y-2">
                     {amenities.foodPlaces.map(food => (
                       <li key={food.id} className="flex items-center space-x-2">
-                        <Image src="/food.png" width={20} height={20} alt="Food icon" />
+
                         <span>{food.name}</span>
                       </li>
                     ))}
@@ -499,12 +420,7 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
                   <ul className="space-y-2">
                     {[...amenities.busStops, ...(amenities.mrtStations || [])].map(transport => (
                       <li key={transport.id} className="flex items-center space-x-2">
-                        <Image 
-                          src={transport.type === 'bus' ? "/bus.png" : "/mrt.png"} 
-                          width={20} 
-                          height={20} 
-                          alt={transport.type === 'bus' ? "Bus icon" : "MRT icon"} 
-                        />
+                        
                         <span>{transport.name}</span>
                       </li>
                     ))}
@@ -513,38 +429,24 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
               </div>
             )}
           </TabsContent>
-          <TabsContent value="map" className="bg-white p-6 rounded-lg h-[600px]">
-            <h2 className="text-xl font-semibold mb-4 text-[#0d263b]">Location & Nearby Amenities</h2>
-            {property && (
-              <div className="h-[500px]">
-                <Map 
-                  properties={[{
-                    ...property,
-                    latitude: property.latitude || 1.2800,
-                    longitude: property.longitude || 103.8545
-                  }]}
-                  amenities={[
-                    ...amenities.schools,
-                    ...amenities.foodPlaces,
-                    ...amenities.busStops,
-                    ...(amenities.mrtStations || [])
-                  ]}
-                  center={{ 
-                    lat: property.latitude || 1.2800, 
-                    lon: property.longitude || 103.8545 
-                  }}
-                  zoom={15}
-                />
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
 
-        {/* Review Button */}
-        <Button onClick={handleReviewRedirect} className="bg-[#0061e0] hover:bg-[#0061e0]/90 mt-6">
-          Leave a Review
-        </Button>
-      </main>
+          <TabsContent value="map" className="bg-white p-6 rounded-lg h-[600px]">
+          <h2 className="text-xl font-semibold mb-4 text-gray-800">Map Location</h2>
+          <div className="h-[500px]">
+            <Map
+              properties={[property]}
+              amenities={[
+                ...amenities.schools,
+                ...amenities.foodPlaces,
+                ...amenities.busStops,
+                ...(amenities.mrtStations || []),
+              ]}
+              center={{ lat: property.latitude, lon: property.longitude }}
+              zoom={15}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
