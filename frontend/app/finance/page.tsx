@@ -305,17 +305,12 @@ export default function FinanceManagementPage() {
                     className="w-full"
                     placeholder="Enter your monthly income"
                   />
-                  <p className={`text-xs ${isIncomeCeilingExceeded() ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
+                  <p className="text-xs text-gray-500">
                     {individualRole === "family" 
                       ? "Family income ceiling: S$14,000" 
                       : individualRole === "single" 
                         ? "Single income ceiling: S$7,000" 
                         : "Income ceiling depends on your purchase type"}
-                    {isIncomeCeilingExceeded() && (
-                      <span className="block mt-1">
-                        ⚠️ Your income exceeds the ceiling. You are not eligible for housing grants.
-                      </span>
-                    )}
                   </p>
                 </div>
 
@@ -400,9 +395,8 @@ export default function FinanceManagementPage() {
             </CardContent>
             <CardFooter className="flex justify-center border-t pt-6 bg-gray-50">
               <Button 
-                className={`${isIncomeCeilingExceeded() ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#0061e0] hover:bg-blue-700'} text-white px-8 py-2 rounded-md`}
+                className="bg-[#0061e0] hover:bg-blue-700 text-white px-8 py-2 rounded-md"
                 onClick={calculateGrantEligibility}
-                disabled={isIncomeCeilingExceeded()}
               >
                 Calculate Eligibility
               </Button>

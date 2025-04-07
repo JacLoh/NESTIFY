@@ -1,9 +1,9 @@
 "use client";
 
+import { Trash2, Home, BookOpen, BookmarkCheck, Edit2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "../lib/axiosInstance";
-import { Trash2 } from "lucide-react";
 
 
 interface PropertyInput {
@@ -95,8 +95,20 @@ export default function AdminPage() {
   };
 
   const handleDelete = async (id: number) => {
-    await axios.delete(`/properties/${id}`);
-    await loadProperties();
+    // Show confirmation dialog
+    const confirmed = window.confirm("Are you sure you want to delete this property? This action cannot be undone.");
+    if (!confirmed) return;
+
+    try {
+      await axios.delete(`/properties/${id}`);
+      await loadProperties();
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to delete property");
+    }
+  };
+
+  const handleEdit = (id: number) => {
+    router.push(`/admin/edit/${id}`);
   };
 
   if (role !== "admin") return <p>Loading...</p>;
@@ -214,12 +226,22 @@ export default function AdminPage() {
               <p className="text-gray-600">{p.location} | {p.type} | ${p.price}</p>
               <p className="text-xs text-gray-500">Lat: {p.latitude}, Long: {p.longitude}</p>
             </div>
-            <button
-              onClick={() => handleDelete(p.id)}
-              className="text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-red-100 transition-colors"
-            >
-              <Trash2 className="h-5 w-5" />
-            </button>
+            <div className="flex gap-4">
+              <button
+                onClick={() => handleEdit(p.id)}
+                className="text-blue-500 hover:text-blue-700 transition p-1 rounded hover:bg-blue-50"
+                title="Edit Property"
+              >
+                <Edit2 size={20} />
+              </button>
+              <button
+                onClick={() => handleDelete(p.id)}
+                className="text-red-500 hover:text-red-700 transition p-1 rounded hover:bg-red-50"
+                title="Delete Property"
+              >
+                <Trash2 size={20} />
+              </button>
+            </div>
           </li>
         ))}
       </ul>
