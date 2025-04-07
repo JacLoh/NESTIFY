@@ -131,7 +131,7 @@ export default function ExplorePage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5000/api/properties");
+        const response = await fetch("http://localhost:5001/api/properties");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
