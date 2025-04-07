@@ -98,36 +98,16 @@ export default function PropertyDetailPage({ params }: { params?: { id?: string 
       const hawkerData = await response.json();
 
       const foodPlaces = hawkerData?.features?.map((feature: Feature, index: number) => {
-        // Swap coordinates for food places as they might be in [lon, lat] format
-        // Extract coordinates safely handling different possible formats
-        let finalCoords: number[] = [];
         const coords = feature.geometry.coordinates;
-        
-        if (Array.isArray(coords)) {
-          if (coords.length === 2 && typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-            finalCoords = coords as number[];
-          } else if (Array.isArray(coords[0])) {
-            if (Array.isArray(coords[0][0])) {
-              finalCoords = (coords[0][0] as number[]);
-            } else {
-              finalCoords = (coords[0] as number[]);
-            }
-          }
-        }
-        
         // Skip if we don't have valid coordinates
-        if (!finalCoords || finalCoords.length < 2 || 
-            typeof finalCoords[0] !== 'number' || 
-            typeof finalCoords[1] !== 'number') {
-          return null;
-        }
+        if (!Array.isArray(coords) || coords.length < 2 ||
+            typeof coords[0] !== 'number' || typeof coords[1] !== 'number') return null;
         
-        const lon = finalCoords[0];
-        const lat = finalCoords[1];
+        const lat = coords[1] as number;
+        const lon = coords[0] as number;
         
         // Only include if within 5km radius
-        if (property && typeof property.latitude === 'number' && 
-            typeof property.longitude === 'number') {
+        if (property && property.latitude && property.longitude) {
           const distance = calculateDistance(
             property.latitude,
             property.longitude,
