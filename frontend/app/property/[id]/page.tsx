@@ -38,6 +38,7 @@ interface SimilarProperty {
 
 export default function PropertyDetailPage() {
   const { id } = useParams();
+  // Removed duplicate declaration of router
   const [property, setProperty] = useState<Property | null>(null);
   const [amenities, setAmenities] = useState<Amenity[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -48,6 +49,7 @@ export default function PropertyDetailPage() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const router = useRouter();
 
+  // Fetch the property details
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
@@ -106,24 +108,32 @@ export default function PropertyDetailPage() {
     try {
       const token = localStorage.getItem("token");
       const userId = localStorage.getItem("userId");
-      
+  
       if (!token || !userId) {
         router.push("/login");
         return;
       }
-      
+  
       if (isBookmarked) {
-        // Since the backend doesn't have a DELETE endpoint for bookmarks,
-        // we'll just update the UI and localStorage
+        // Remove bookmark: Call the DELETE endpoint
+        const response = await fetch("http://localhost:5000/api/bookmarks", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ userId, propertyId: id }),
+        });
+  
+        if (!response.ok) {
+          throw new Error("Failed to remove bookmark");
+        }
+  
         setIsBookmarked(false);
-        
-        // Update localStorage
+        // Update localStorage as fallback
         const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
         const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
         localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
-        
-        // Notify the user
-        alert("Property removed from bookmarks. Note: Due to backend limitations, the bookmark will reappear after page refresh. This will be fixed in a future update.");
       } else {
         // Add bookmark
         const response = await fetch("http://localhost:5000/api/bookmarks", {
@@ -137,11 +147,10 @@ export default function PropertyDetailPage() {
             propertyId: id,
           }),
         });
-        
+  
         if (response.ok) {
           setIsBookmarked(true);
-          
-          // Also update localStorage
+          // Update localStorage as fallback
           const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
           if (!bookmarkedProperties.includes(Number(id))) {
             bookmarkedProperties.push(Number(id));
@@ -151,17 +160,13 @@ export default function PropertyDetailPage() {
       }
     } catch (error) {
       console.error("Error toggling bookmark:", error);
-      
       // Fallback to localStorage if API fails
       const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-      
       if (isBookmarked) {
-        // Remove from localStorage
         const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
         localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
         setIsBookmarked(false);
       } else {
-        // Add to localStorage
         if (!bookmarkedProperties.includes(Number(id))) {
           bookmarkedProperties.push(Number(id));
           localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarkedProperties));

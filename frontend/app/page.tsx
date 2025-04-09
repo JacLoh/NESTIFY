@@ -67,7 +67,7 @@ export default function HomePage() {
   return (
     <main className="container mx-auto px-4 py-8">
       {/* Hero Section with Moving Gradient */}
-      <section className="mb-12 relative overflow-hidden rounded-xl">
+      <section className="mb-12 relative overflow-visible rounded-xl">
         <div className="absolute inset-0 animate-gradient-x bg-gradient-to-r from-[#3a4f8f] via-[#4a5f9f] to-[#0061e0] bg-[length:400%_400%] z-0"></div>
         <div className="absolute inset-0 bg-[url('/placeholder.jpg')] opacity-10 bg-cover bg-center z-0"></div>
 
@@ -113,7 +113,7 @@ export default function HomePage() {
       </section>
 
       {/* Grants Eligibility Section - Redesigned with Lighter Colors */}
-      <section className="mb-12 rounded-xl overflow-hidden shadow-lg">
+      <section className="mb-12 rounded-xl overflow-visible shadow-lg">
         <div className="bg-gradient-to-br from-[#325fe6] to-[#507ee6] text-white p-8 text-center">
           <h2 className="text-2xl md:text-3xl font-bold mb-4">
             Am I Eligible for Any Grants?
@@ -248,7 +248,7 @@ export default function HomePage() {
       </section>
 
       {/* Contact Us Section */}
-      <section className="mb-12 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl overflow-hidden shadow-lg">
+      <section className="mb-12 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl overflow-visible shadow-lg">
         <div className="container mx-auto px-4 py-12">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-[#0d263b] mb-2">Contact Us</h2>

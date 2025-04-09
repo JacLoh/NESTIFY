@@ -1,4 +1,9 @@
+import { ReactNode } from "react";
+
 export interface Blog {
+  summary: ReactNode;
+  content: ReactNode;
+  blog_id: number;
   id: number;
   title: string;
   type: string;
@@ -6,5 +11,7 @@ export interface Blog {
   image_url: string;
   user_id: number;
   created_at: string;
-  author_name?: string;
+  onSelect: (b: any) => void;
+  onBookmark?: (blogId: number) => void;
+  onRemoveBookmark?: (blogId: number) => void;
 }

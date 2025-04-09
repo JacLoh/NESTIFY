@@ -1,322 +1,298 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Blog } from "@/types/Blog";
 import BlogCard from "@/components/blog-card";
 import { Button } from "@/components/ui/button";
+import { Loader2, PlusCircle } from "lucide-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from "@/components/ui/dropdown-menu";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PlusCircle, FileImage, Loader2 } from "lucide-react";
+
+const CATEGORY_OPTIONS = [
+  "Housing Tips",
+  "Home Improvement",
+  "Neighborhood Guide",
+];
 
 export default function BlogPage() {
   const router = useRouter();
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [bookmarkedIds, setBookmarkedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [bookmarkedBlogs, setBookmarkedBlogs] = useState<number[]>([]);
+
   const [dialogOpen, setDialogOpen] = useState(false);
-  
-  // New blog form state
   const [title, setTitle] = useState("");
   const [type, setType] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
+  const [subCategory, setSubCategory] = useState<string>("");
 
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const userId = typeof window !== "undefined" ? localStorage.getItem("userId") : null;
+
+  useEffect(() => {
     if (!token || !userId) {
       router.push("/login");
       return;
     }
 
-    // Fetch blogs
-    const fetchBlogs = async () => {
+    const fetchBlogsAndBookmarks = async () => {
       try {
         setLoading(true);
-        // This is a placeholder - in a real app, you would fetch from your API
-        // const response = await fetch("http://localhost:5000/api/blogs");
-        // const data = await response.json();
-        
-        // For now, let's use mock data
-        const mockBlogs: Blog[] = [
-          {
-            id: 1,
-            title: "Finding Your Dream Home",
-            type: "Housing Tips",
-            description: "Tips and tricks for first-time home buyers looking to find their perfect property in Singapore's competitive market.",
-            image_url: "/placeholder.jpg",
-            user_id: 1,
-            created_at: new Date().toISOString(),
-            author_name: "Jane Doe"
-          },
-          {
-            id: 2,
-            title: "Understanding HDB Grants",
-            type: "Finance",
-            description: "A comprehensive guide to all the HDB grants available for first-time buyers and how to apply for them.",
-            image_url: "/placeholder.jpg",
-            user_id: 2,
-            created_at: new Date().toISOString(),
-            author_name: "John Smith"
-          },
-          {
-            id: 3,
-            title: "Renovating on a Budget",
-            type: "Home Improvement",
-            description: "Learn how to transform your new home without breaking the bank with these cost-effective renovation ideas.",
-            image_url: "/placeholder.jpg",
-            user_id: 3,
-            created_at: new Date().toISOString(),
-            author_name: "Alex Wong"
-          }
-        ];
-        
-        setBlogs(mockBlogs);
-        
-        // Fetch bookmarked blogs
-        // In a real app, you would fetch from your API
-        // const bookmarkResponse = await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`);
-        // const bookmarkData = await bookmarkResponse.json();
-        // setBookmarkedBlogs(bookmarkData.map((bookmark: any) => bookmark.blog_id));
-        
-        // For now, let's use mock data
-        setBookmarkedBlogs([]);
+
+        const [blogsRes, bookmarksRes] = await Promise.all([
+          fetch("http://localhost:5000/api/blogs", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+
+        if (!blogsRes.ok || !bookmarksRes.ok) throw new Error("Failed to fetch");
+
+        const blogsData = await blogsRes.json();
+        const bookmarkData = await bookmarksRes.json();
+
+        setBlogs(blogsData);
+        setBookmarkedIds(bookmarkData.map((b: Blog) => b.blog_id));
       } catch (err) {
-        console.error("Error fetching blogs:", err);
-        setError("Failed to load blogs. Please try again later.");
+        setError("Failed to load blogs or bookmarks.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBlogs();
+    fetchBlogsAndBookmarks();
   }, [router]);
 
-  const handleBookmark = async (blogId: number) => {
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
-
-    if (!token || !userId) {
-      router.push("/login");
-      return;
-    }
-
-    try {
-      // In a real app, you would call your API
-      // await fetch("http://localhost:5000/api/blog-bookmarks", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //     Authorization: `Bearer ${token}`,
-      //   },
-      //   body: JSON.stringify({ userId, blogId }),
-      // });
-
-      // For now, just update the local state
-      setBookmarkedBlogs([...bookmarkedBlogs, blogId]);
-      
-      // Also update localStorage as fallback
-      const bookmarkedBlogsIds = JSON.parse(localStorage.getItem("bookmarkedBlogs") || "[]");
-      localStorage.setItem("bookmarkedBlogs", JSON.stringify([...bookmarkedBlogsIds, blogId]));
-    } catch (err) {
-      console.error("Error bookmarking blog:", err);
-    }
-  };
-
-  const handleRemoveBookmark = async (blogId: number) => {
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
-
-    if (!token || !userId) {
-      router.push("/login");
-      return;
-    }
-
-    try {
-      // In a real app, you would call your API
-      // await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}/${blogId}`, {
-      //   method: "DELETE",
-      //   headers: {
-      //     Authorization: `Bearer ${token}`,
-      //   },
-      // });
-
-      // For now, just update the local state
-      setBookmarkedBlogs(bookmarkedBlogs.filter(id => id !== blogId));
-      
-      // Also update localStorage as fallback
-      const bookmarkedBlogsIds = JSON.parse(localStorage.getItem("bookmarkedBlogs") || "[]");
-      localStorage.setItem(
-        "bookmarkedBlogs", 
-        JSON.stringify(bookmarkedBlogsIds.filter((id: number) => id !== blogId))
-      );
-    } catch (err) {
-      console.error("Error removing bookmark:", err);
-    }
-  };
-
-  const handleSubmitBlog = async (e: React.FormEvent) => {
+  const handleSubmitBlog = async (e: FormEvent) => {
     e.preventDefault();
-    
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
-
-    if (!token || !userId) {
-      router.push("/login");
-      return;
-    }
+    if (!token || !userId) return;
 
     if (!title || !type || !description) {
-      alert("Please fill in all required fields");
+      alert("Please fill in all required fields.");
       return;
     }
 
     try {
       setSubmitting(true);
-      
-      // In a real app, you would call your API
-      // const response = await fetch("http://localhost:5000/api/blogs", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //     Authorization: `Bearer ${token}`,
-      //   },
-      //   body: JSON.stringify({
-      //     title,
-      //     type,
-      //     description,
-      //     image_url: imageUrl || "/placeholder.jpg",
-      //     user_id: parseInt(userId),
-      //   }),
-      // });
-      // const data = await response.json();
-      
-      // For now, just update the local state with a mock new blog
-      const newBlog: Blog = {
-        id: blogs.length + 1,
-        title,
-        type,
-        description,
-        image_url: imageUrl || "/placeholder.jpg",
-        user_id: parseInt(userId),
-        created_at: new Date().toISOString(),
-        author_name: "You"
-      };
-      
-      setBlogs([newBlog, ...blogs]);
-      
-      // Reset form
+      const res = await fetch("http://localhost:5000/api/blogs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          userId: parseInt(userId, 10),
+          title,
+          type,
+          description,
+          image_url: imageUrl || "/placeholder.jpg",
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed to create blog");
+
+      const { blog_id } = await res.json();
+      const newBlogRes = await fetch(`http://localhost:5000/api/blogs/${blog_id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const newBlog = await newBlogRes.json();
+
+      setBlogs((prev) => [newBlog, ...prev]);
+      setDialogOpen(false);
       setTitle("");
       setType("");
       setDescription("");
       setImageUrl("");
-      setDialogOpen(false);
     } catch (err) {
-      console.error("Error creating blog:", err);
-      alert("Failed to create blog. Please try again.");
+      alert("Failed to create blog.");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleBookmark = async (blogId: number) => {
+    const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
+    if (!token || !userId) return;
+  
+    try {
+      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId, blogId }),
+      });
+  
+      if (res.status === 409) {
+        console.warn("Blog already bookmarked");
+        return;
+      }
+  
+      if (!res.ok) throw new Error("Failed to bookmark blog");
+  
+      // Optional: update UI if needed
+    } catch (err) {
+      console.error("Bookmark failed:", err);
+    }
+  };
+
+  const handleUnbookmark = async (blogId: number) => {
+    if (!token || !userId) return;
+    try {
+      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ userId, blogId }),
+      });
+
+      if (res.ok) {
+        setBookmarkedIds((prev) => prev.filter((id) => id !== blogId));
+      }
+    } catch (err) {
+      console.error("Failed to unbookmark blog");
+    }
+  };
+
+  const filteredBlogs = subCategory
+    ? blogs.filter((b) => b.type === subCategory)
+    : blogs;
+
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold text-[#0d263b]">Community Blog</h1>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-[#0061e0] hover:bg-blue-700">
-              <PlusCircle className="h-4 w-4 mr-2" />
-              Create Post
+
+        <div className="flex flex-col md:flex-row items-start md:items-center gap-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                Sort By: {subCategory || "Categories"}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuSeparator />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>Select Category</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {CATEGORY_OPTIONS.map((opt) => (
+                    <DropdownMenuItem
+                      key={opt}
+                      onClick={() => setSubCategory(opt)}
+                    >
+                      {opt}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {subCategory && (
+            <Button
+              variant="ghost"
+              className="text-sm text-blue-600 hover:underline"
+              onClick={() => setSubCategory("")}
+            >
+              Go Back to All Blogs
             </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px] bg-white">
-            <DialogHeader>
-              <DialogTitle>Create a New Blog Post</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmitBlog} className="space-y-4 mt-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
-                <Input
-                  id="title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Enter a title for your post"
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="type">Category</Label>
-                <Select value={type} onValueChange={setType} required>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Housing Tips">Housing Tips</SelectItem>
-                    <SelectItem value="Finance">Finance</SelectItem>
-                    <SelectItem value="Home Improvement">Home Improvement</SelectItem>
-                    <SelectItem value="Neighborhood Guide">Neighborhood Guide</SelectItem>
-                    <SelectItem value="Property Market">Property Market</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="description">Content</Label>
-                <Textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Write your blog post content here..."
-                  className="min-h-[150px]"
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="imageUrl">Image URL (optional)</Label>
-                <div className="flex gap-2">
+          )}
+
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-[#0061e0] hover:bg-blue-700 flex items-center gap-2">
+                <PlusCircle className="h-5 w-5" />
+                Create Blog
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px] bg-white">
+              <DialogHeader>
+                <DialogTitle>Create a New Blog Post</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmitBlog} className="space-y-4 mt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="type">Category</Label>
+                  <select
+                    id="type"
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    className="w-full border border-gray-300 rounded p-2"
+                    required
+                  >
+                    <option value="" disabled>Select a category</option>
+                    {CATEGORY_OPTIONS.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="description">Content</Label>
+                  <Textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="imageUrl">Image URL (optional)</Label>
                   <Input
                     id="imageUrl"
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="Enter an image URL"
                   />
-                  <Button type="button" variant="outline" size="icon">
-                    <FileImage className="h-4 w-4" />
-                  </Button>
                 </div>
-                <p className="text-xs text-gray-500">
-                  Leave blank to use a default image
-                </p>
-              </div>
-              
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Posting...
-                    </>
-                  ) : (
-                    "Post Blog"
-                  )}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter className="mt-4">
+                  <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Posting...</> : "Post Blog"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {loading ? (
@@ -325,34 +301,31 @@ export default function BlogPage() {
           <span className="ml-2">Loading blogs...</span>
         </div>
       ) : error ? (
-        <div className="text-center py-12 bg-red-50 rounded-lg border border-red-200">
+        <div className="text-center py-12 bg-red-50 rounded-md border border-red-200">
           <h3 className="text-xl font-medium text-red-700 mb-2">Error</h3>
           <p className="text-red-500">{error}</p>
         </div>
-      ) : blogs.length > 0 ? (
+      ) : filteredBlogs.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {blogs.map((blog) => (
+          {filteredBlogs.map((blog) => (
             <BlogCard
-              key={blog.id}
-              blog={blog}
-              isBookmarked={bookmarkedBlogs.includes(blog.id)}
+              key={blog.blog_id}
+              blog={{ ...blog, id: blog.blog_id }}
+              isBookmarked={bookmarkedIds.includes(blog.blog_id)}
               onBookmark={handleBookmark}
-              onRemoveBookmark={handleRemoveBookmark}
+              onRemoveBookmark={handleUnbookmark}
             />
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="text-center py-12 bg-gray-50 rounded-md border border-gray-200">
           <h3 className="text-xl font-medium text-gray-700 mb-2">No Blogs Found</h3>
-          <p className="text-gray-500 mb-6">Be the first to create a blog post!</p>
-          <Button 
-            className="bg-primary hover:bg-primary/90"
-            onClick={() => setDialogOpen(true)}
-          >
-            Create Post
-          </Button>
+          <p className="text-gray-500 mb-6">Try selecting a different category or create a new blog.</p>
+          <Button onClick={() => setDialogOpen(true)} className="bg-primary hover:bg-primary/90">Create Post</Button>
         </div>
       )}
     </div>
   );
 }
+
+
