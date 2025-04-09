@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "../lib/axiosInstance";
 import "@/styles/auth.css"; 
+import {FiEye,FiEyeOff}from "react-icons/fi";
+
 export default function RegisterPage() {
   const router = useRouter();
   
@@ -16,6 +18,7 @@ export default function RegisterPage() {
   });
 
   const [error, setError] = useState("");
+  const[showPassword,setShowPassword]=useState(false);
 
   const isStrongPassword = (password: string) => {
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
@@ -89,14 +92,23 @@ export default function RegisterPage() {
           required
         />
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+        <div className="password-input-wrapper">
+          <input
+            type={showPassword ? "text" : "password"}
+            name="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+          <span
+            onClick={() => setShowPassword(!showPassword)}
+            className="toggle-password-icon"
+            style={{ cursor: "pointer", position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)" }}
+          >
+            {showPassword ? <FiEyeOff /> : <FiEye />}
+          </span>
+        </div>
 
         {/* Show live feedback */}
         {form.password && (
