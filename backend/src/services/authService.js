@@ -38,8 +38,8 @@ const loginUser = async (email, password) => {
 
 const updateUserPassword = async (email, newPassword) => {
     try {
-        return await updatePassword(email, newPassword);
-        console.log("Password updated successfully");
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        return await updatePassword(email, hashedPassword);
       } catch (err) {
         throw new Error (err.message);
       }
