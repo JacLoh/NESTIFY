@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import PropertyCard from "@/components/property-card";
 import { Search } from "lucide-react";
 
@@ -29,7 +35,6 @@ export default function DiscoverPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 9;
 
@@ -39,21 +44,16 @@ export default function DiscoverPage() {
       setError(null);
       try {
         const response = await fetch("http://localhost:5001/api/properties");
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
         const data = await response.json();
-        console.log("Fetched properties:", data);
-
         if (Array.isArray(data)) {
           setProperties(data);
         } else {
           throw new Error("Invalid response format");
         }
-      } catch (error) {
-        console.error("Error fetching properties:", error);
+      } catch (err) {
+        console.error("Error fetching properties:", err);
         setError("Failed to load properties. Please try again.");
       } finally {
         setLoading(false);
@@ -69,35 +69,27 @@ export default function DiscoverPage() {
         property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         property.location.toLowerCase().includes(searchQuery.toLowerCase())) &&
       (selectedType === "any" || property.type === selectedType) &&
-      (selectedPriceMin === "" ||
-        property.price >= parseInt(selectedPriceMin)) &&
+      (selectedPriceMin === "" || property.price >= parseInt(selectedPriceMin)) &&
       (selectedPriceMax === "" || property.price <= parseInt(selectedPriceMax))
     );
   });
 
-  // Get the current page's properties
   const indexOfLastProperty = currentPage * itemsPerPage;
   const indexOfFirstProperty = indexOfLastProperty - itemsPerPage;
   const currentProperties = filteredProperties.slice(indexOfFirstProperty, indexOfLastProperty);
-  const totalPages = filteredProperties.length>0? Math.ceil(filteredProperties.length / itemsPerPage):1;
+  const totalPages = filteredProperties.length > 0 ? Math.ceil(filteredProperties.length / itemsPerPage) : 1;
 
-  // Pagination handlers
   const handleNext = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
   const handlePrevious = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
   };
 
   const handlePageClick = (page: number) => {
     setCurrentPage(page);
   };
-
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -120,16 +112,26 @@ export default function DiscoverPage() {
           <div>
             <label className="text-sm font-medium mb-2 block">Price Range</label>
             <div className="flex items-center gap-4">
-              <Input placeholder="Min" type="number" value={selectedPriceMin} onChange={(e) => setSelectedPriceMin(e.target.value)} className="w-full" />
+              <Input
+                placeholder="Min"
+                type="number"
+                value={selectedPriceMin}
+                onChange={(e) => setSelectedPriceMin(e.target.value)}
+                className="w-full"
+              />
               <span>-</span>
-              <Input placeholder="Max" type="number" value={selectedPriceMax} onChange={(e) => setSelectedPriceMax(e.target.value)} className="w-full" />
+              <Input
+                placeholder="Max"
+                type="number"
+                value={selectedPriceMax}
+                onChange={(e) => setSelectedPriceMax(e.target.value)}
+                className="w-full"
+              />
             </div>
           </div>
-
-
         </div>
 
-        <div>
+        <div className="mt-4">
           <label className="text-sm font-medium mb-2 block">Type</label>
           <Select defaultValue="any" onValueChange={setSelectedType}>
             <SelectTrigger>
@@ -137,9 +139,7 @@ export default function DiscoverPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="any">Any</SelectItem>
-              {Array.from(
-                new Set(properties.map((property) => property.type))
-              ).map((type) => (
+              {Array.from(new Set(properties.map((p) => p.type))).map((type) => (
                 <SelectItem key={type} value={type}>
                   {type}
                 </SelectItem>
@@ -159,21 +159,27 @@ export default function DiscoverPage() {
       {!loading && !error && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {currentProperties.length > 0 ? (
-            currentProperties.map((property) => (
-              <PropertyCard 
-                key={property.id} 
-                {...property}
-                bedrooms={property.bedrooms || 0}
-                bathrooms={property.bathrooms || 0}
-                sqft={property.sqft || 0}
-              />
-            ))
+            currentProperties.map((property) => {
+              const resolvedImageUrl = property.image_url.startsWith("http")
+                ? property.image_url
+                : `http://localhost:5001${property.image_url}`;
+
+              return (
+                <PropertyCard
+                  key={property.id}
+                  {...property}
+                  image_url={resolvedImageUrl}
+                  bedrooms={property.bedrooms || 0}
+                  bathrooms={property.bathrooms || 0}
+                  sqft={property.sqft || 0}
+                />
+              );
+            })
           ) : (
             <p className="text-center col-span-full">No properties found</p>
           )}
         </div>
       )}
-
 
       {/* Pagination */}
       <div className="mt-8 flex justify-center">

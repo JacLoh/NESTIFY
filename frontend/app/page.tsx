@@ -153,9 +153,19 @@ export default function HomePage() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {properties.length > 0 ? (
-            properties.map((property) => (
-              <PropertyCard key={property.id} {...property} />
-            ))
+            properties.map((property) => {
+              const resolvedImageUrl = property.image_url.startsWith("http")
+                ? property.image_url
+                : `http://localhost:5001${property.image_url}`;
+
+              return (
+                <PropertyCard 
+                  key={property.id} 
+                  {...property} 
+                  image_url={resolvedImageUrl} 
+                />
+              );
+            })
           ) : (
             <p className="text-center col-span-full">No properties found</p>
           )}

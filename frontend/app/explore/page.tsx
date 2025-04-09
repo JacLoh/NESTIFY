@@ -64,15 +64,19 @@ const PropertyCard = ({
   bedrooms?: number;
   bathrooms?: number;
   sqft?: number;
-  description:string;
-  image_url:string;
+  description: string;
+  image_url: string;
   onClick?: () => void;
   isSelected?: boolean;
 }) => {
-  // Format price with commas
+  const resolvedImageUrl = image_url.startsWith("http")
+    ? image_url
+    : `http://localhost:5001${image_url}`;
+
   const formattedPrice = new Intl.NumberFormat("en-SG", {
     currency: "SGD",
   }).format(price);
+
   return (
     <div 
       className={`
@@ -85,11 +89,10 @@ const PropertyCard = ({
       {/* Display the property image */}
       <div className="h-48 relative">
         <img 
-          src={image_url}  // Set the image source to the image_url prop
+          src={resolvedImageUrl}
           alt={title}
           className="w-full h-full object-cover"
         />
-        {/* Placeholder for property image */}
         <div className={`
           absolute bottom-2 right-2 px-2 py-1 rounded text-sm font-medium
           ${isSelected ? 'bg-[#0061e0] text-white' : 'bg-[#0061e0] text-white'}
@@ -103,12 +106,13 @@ const PropertyCard = ({
         </h3>
         <p className="text-[#7c8893] text-sm mb-3">{location}</p>
         <div className="flex text-sm text-[#7c8893] justify-between">
-        <p className="text-[#7c8893] text-sm">{description}</p> {/* Assuming description is passed as a prop */}
+          <p className="text-[#7c8893] text-sm">{description}</p>
         </div>
       </div>
     </div>
   );
 };
+
 
 export default function ExplorePage() {
   const [properties, setProperties] = useState<Property[]>([]);

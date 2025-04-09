@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { getUserByEmail, createUser, isAdminEmail } = require("../repositories/userRepository");
+const { getUserByEmail, createUser, isAdminEmail, updatePassword } = require("../repositories/userRepository");
 
 const registerUser = async (firstName, lastName, email, password) => {
     const existingUser = await getUserByEmail(email);
