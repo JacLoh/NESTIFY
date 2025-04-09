@@ -21,9 +21,6 @@ interface Property {
   description: string;
   image_url: string;
   type: string;
-  bedrooms: number;
-  bathrooms: number;
-  sqft: number;
 }
 
 export default function DiscoverPage() {
@@ -93,7 +90,9 @@ export default function DiscoverPage() {
 
   return (
     <main className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-[#0d263b] mb-6">Discover Properties</h1>
+      <h1 className="text-3xl font-bold text-[#0d263b] mb-6">
+        Discover Properties
+      </h1>
 
       <div className="bg-white rounded-lg p-6 mb-8">
         <div className="flex flex-col md:flex-row gap-4 mb-6">
@@ -110,7 +109,9 @@ export default function DiscoverPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div>
-            <label className="text-sm font-medium mb-2 block">Price Range</label>
+            <label className="text-sm font-medium mb-2 block">
+              Price Range
+            </label>
             <div className="flex items-center gap-4">
               <Input
                 placeholder="Min"

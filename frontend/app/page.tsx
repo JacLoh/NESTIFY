@@ -173,7 +173,7 @@ export default function HomePage() {
       </section>
 
       {/* Contact Us Section */}
-      <section className="mb-12 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl overflow-hidden shadow-lg">
+      <section className="mb-12 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl overflow-visible shadow-lg">
         <div className="container mx-auto px-4 py-12">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-[#0d263b] mb-2">Contact Us</h2>

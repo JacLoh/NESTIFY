@@ -67,6 +67,7 @@ export default function PropertyDetailPage() {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
+  // Fetch the property details
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
@@ -104,39 +105,56 @@ export default function PropertyDetailPage() {
 
   async function fetchHawkerCentres() {
     try {
-      const datasetId = "d_4a086da0a5553be1d89383cd90d07ecd"; // Hawker Centers Dataset
-      const apiUrl = `https://api-open.data.gov.sg/v1/public/api/datasets/${datasetId}/poll-download`;
-
-      let response = await fetch(apiUrl);
-      if (!response.ok) throw new Error("Failed to fetch poll-download data");
-
-      const jsonData = await response.json();
-      if (jsonData["code"] !== 0) throw new Error(jsonData["errMsg"]);
-
-      const fetchUrl = jsonData["data"]["url"];
-      response = await fetch(fetchUrl);
-      if (!response.ok) throw new Error("Failed to fetch hawker center data");
-
-      const hawkerData = await response.json();
-
-      const foodPlaces = hawkerData?.features?.map((feature: Feature, index: number) => {
-        const coords = feature.geometry.coordinates;
-        // Skip if we don't have valid coordinates
-        if (!Array.isArray(coords) || coords.length < 2 ||
-            typeof coords[0] !== 'number' || typeof coords[1] !== 'number') return null;
-        
-        const lat = coords[1] as number;
-        const lon = coords[0] as number;
-        
-        // Only include if within 5km radius
-        if (property && property.latitude && property.longitude) {
-          const distance = calculateDistance(
-            property.latitude,
-            property.longitude,
-            lat,
-            lon
-          );
-          if (distance > 5) return null;
+      const token = localStorage.getItem("token");
+      const userId = localStorage.getItem("userId");
+  
+      if (!token || !userId) {
+        router.push("/login");
+        return;
+      }
+  
+      if (isBookmarked) {
+        // Remove bookmark: Call the DELETE endpoint
+        const response = await fetch("http://localhost:5000/api/bookmarks", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ userId, propertyId: id }),
+        });
+  
+        if (!response.ok) {
+          throw new Error("Failed to remove bookmark");
+        }
+  
+        setIsBookmarked(false);
+        // Update localStorage as fallback
+        const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+        const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
+        localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
+      } else {
+        // Add bookmark
+        const response = await fetch("http://localhost:5000/api/bookmarks", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            userId,
+            propertyId: id,
+          }),
+        });
+  
+        if (response.ok) {
+          setIsBookmarked(true);
+          // Update localStorage as fallback
+          const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+          if (!bookmarkedProperties.includes(Number(id))) {
+            bookmarkedProperties.push(Number(id));
+            localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarkedProperties));
+          }
         }
 
         return {
@@ -152,65 +170,17 @@ export default function PropertyDetailPage() {
 
       setAmenities((prev) => ({ ...prev, foodPlaces: foodPlaces || [] }));
     } catch (error) {
-      console.error("Error fetching hawker centers:", error);
-    }
-  }
-
-  async function fetchSchoolZones() {
-    try {
-      const datasetId = "d_abf023b38d9bc451484e3d67b562bc5c"; // School Zones Dataset
-      const apiUrl = `https://api-open.data.gov.sg/v1/public/api/datasets/${datasetId}/poll-download`;
-  
-      let response = await fetch(apiUrl);
-      if (!response.ok) throw new Error("Failed to fetch poll-download data");
-  
-      const jsonData = await response.json();
-      if (jsonData["code"] !== 0) throw new Error(jsonData["errMsg"]);
-  
-      const fetchUrl = jsonData["data"]["url"];
-      response = await fetch(fetchUrl);
-      if (!response.ok) throw new Error("Failed to fetch school data");
-  
-      const schoolData = await response.json();
-  
-      const schools = schoolData?.features?.map((feature: Feature, index: number) => {
-        try {
-          // School coordinates are nested arrays, get the first point
-          const coordinates = feature.geometry.coordinates;
-          if (!Array.isArray(coordinates) || !Array.isArray(coordinates[0]) || !Array.isArray(coordinates[0][0])) {
-            console.warn("Invalid school coordinates structure:", feature);
-            return null;
-          }
-          
-          const [lon, lat] = coordinates[0][0];
-          if (typeof lon !== 'number' || typeof lat !== 'number') {
-            console.warn("Invalid coordinate values:", coordinates[0][0]);
-            return null;
-          }
-
-          // Coordinates are already extracted above
-
-          // Only include if within 5km radius
-          if (property && property.latitude && property.longitude) {
-            const distance = calculateDistance(
-              property.latitude,
-              property.longitude,
-              lat,
-              lon
-            );
-            if (distance > 5) return null;
-          }
-          
-          return {
-            id: index + 1,
-            name: feature.properties.Description.match(/<th>SITENAME<\/th>\s*<td>(.*?)<\/td>/)?.[1] || "Unknown School",
-            lon,
-            lat,
-            type: 'school' as const
-          };
-        } catch (error) {
-          console.warn("Error processing school:", error, feature);
-          return null;
+      console.error("Error toggling bookmark:", error);
+      // Fallback to localStorage if API fails
+      const bookmarkedProperties = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+      if (isBookmarked) {
+        const updatedBookmarks = bookmarkedProperties.filter((propId: number) => propId !== Number(id));
+        localStorage.setItem("bookmarkedProperties", JSON.stringify(updatedBookmarks));
+        setIsBookmarked(false);
+      } else {
+        if (!bookmarkedProperties.includes(Number(id))) {
+          bookmarkedProperties.push(Number(id));
+          localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarkedProperties));
         }
       }).filter(Boolean);
   
