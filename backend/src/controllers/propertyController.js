@@ -5,16 +5,20 @@ const {
     removeProperty,
     updateProperty
 } = require("../services/propertyService");
+const fs = require("fs");
+const path = require("path");
 
 module.exports = {
     create: async (req, res) => {
-        const { title, location, price, description, imageUrl, type, latitude, longitude } = req.body;
-        if (!title || !location || !price || !description || !imageUrl || !type ||
-            latitude === undefined || longitude === undefined) {
-            return res.status(400).json({ message: "All fields are required." });
+        const { title, location, price, description, type, latitude, longitude } = req.body;
+        const imageFile = req.file;
+
+        if (!title || !location || !price || !description || !type || latitude === undefined || longitude === undefined || !imageFile) {
+            return res.status(400).json({ message: "All fields and image are required." });
         }
 
         try {
+            const imageUrl = `/uploads/${imageFile.filename}`;
             const result = await createProperty(title, location, price, description, imageUrl, type, latitude, longitude);
             res.status(201).json({ message: "Property added", propertyId: result.insertId });
         } catch (error) {
@@ -43,6 +47,16 @@ module.exports = {
 
     remove: async (req, res) => {
         try {
+            const property = await getPropertyDetails(req.params.propertyId);
+            if (!property) return res.status(404).json({ message: "Property not found" });
+
+            if (property.image_url) {
+                const imagePath = path.join(__dirname, "..", "public", property.image_url);
+                if (fs.existsSync(imagePath)) {
+                    fs.unlinkSync(imagePath);
+                }
+            }
+
             await removeProperty(req.params.propertyId);
             res.json({ message: "Property deleted" });
         } catch (error) {
@@ -52,9 +66,31 @@ module.exports = {
 
     update: async (req, res) => {
         try {
-            const { title, location, price, description, imageUrl, type, latitude, longitude } = req.body;
-            await updateProperty(req.params.propertyId, title, location, price, description, imageUrl, type, latitude, longitude);
+            const { title, location, price, description, type, latitude, longitude } = req.body;
+            const imageFile = req.file;
+    
+            const propertyId = req.params.propertyId;
+            const property = await getPropertyDetails(propertyId);
+            if (!property) {
+                return res.status(404).json({ message: "Property not found" });
+            }
+    
+            let imageUrl = property.image_url;
+    
+            if (imageFile) {
+                const newImagePath = `/uploads/${imageFile.filename}`;
+                const oldImagePath = path.join(__dirname, "..", "public", imageUrl || "");
+    
+                if (imageUrl && fs.existsSync(oldImagePath)) {
+                    fs.unlinkSync(oldImagePath);
+                }
+    
+                imageUrl = newImagePath; 
+            }
+    
+            await updateProperty(propertyId, title, location, price, description, imageUrl, type, latitude, longitude);
             res.json({ message: "Property updated" });
+    
         } catch (error) {
             res.status(500).json({ message: error.message });
         }
