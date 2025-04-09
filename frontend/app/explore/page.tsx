@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Utensils,Bus,School } from "lucide-react";
 import dynamic from "next/dynamic";
 
 // Import the dynamic map component
@@ -626,41 +627,14 @@ const getFilteredAmenities = () => {
             displayedAmenities.map((amenity) => (
               <div key={`${amenity.type}-${amenity.id}`} className="flex bg-white p-4 rounded-lg">
                 <div className="mr-4 h-16 w-16 flex items-center justify-center rounded-lg bg-[#f5f5f5]">
-                  {amenity.type === 'school' && (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#0061e0]">
-                      <path d="m2 22 10-8 10 8"/>
-                      <path d="M4 15v-3a8 8 0 0 1 16 0v3"/>
-                    </svg>
-                  )}
-                  {amenity.type === 'food' && (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#0061e0]">
-                      <path d="M7 11v9"/>
-                      <path d="M17 11v9"/>
-                      <path d="M7 15a5 5 0 0 1 10 0"/>
-                      <path d="M17 5c0-1.7-1.3-3-3-3h-4C8.3 2 7 3.3 7 5"/>
-                    </svg>
-                  )}
-                  {amenity.type === 'bus' && (
-                    <svg 
-                      xmlns="http://www.w3.org/2000/svg" 
-                      width="24" 
-                      height="24" 
-                      viewBox="0 0 24 24" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="2" 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round" 
-                      className="text-[#0061e0]"
-                    >
-                      <path d="M19 17h2l.64-2.54a6 6 0 0 0 0-2.92L21 9h-2"/>
-                      <path d="M3 17h2l.64-2.54a6 6 0 0 0 0-2.92L5 9H3"/>
-                      <path d="M8 17h8"/>
-                      <path d="M15 17v-2a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v2"/>
-                      <path d="M5 19v-2"/>
-                      <path d="M19 19v-2"/>
-                    </svg>
-                  )}
+                {amenity.type === 'school' && <School className="text-[#0061e0]" />}
+                {amenity.type === 'food' && (
+                  <Utensils className="text-[#0061e0] w-6 h-6" />
+                )}
+
+                {amenity.type === 'bus' && (
+                  <Bus className="text-[#0061e0] w-6 h-6" />
+                )}
                 </div>
                 <div>
                   <h3 className="font-medium text-[#0d263b] mb-1">{amenity.name}</h3>
