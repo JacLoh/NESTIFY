@@ -136,6 +136,15 @@ export default function Header() {
                     <Calculator className="h-4 w-4 mr-2" />
                     Finance History
                   </Link>
+                  {/* Add "Change Password" link */}
+                  <Link
+                    href="/changepw"
+                    className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
+                    onClick={() => setShowAccountDropdown(false)}
+                  >
+                    <Star className="h-4 w-4 mr-2" /> {/* You can choose another icon */}
+                    Change Password
+                  </Link>
                   <hr className="my-1" />
                   <button 
                     onClick={() => {
