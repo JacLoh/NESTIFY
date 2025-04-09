@@ -8,12 +8,13 @@ const {
 } = require("../controllers/propertyController");
 
 const { verifyAdmin } = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
 router.get("/", list);
 router.get("/:propertyId", get);
-router.post("/", verifyAdmin, create);
+router.post("/", verifyAdmin, upload.single("image"), create);
 router.delete("/:propertyId", verifyAdmin, remove);
 router.put("/:propertyId", verifyAdmin, update);
 
