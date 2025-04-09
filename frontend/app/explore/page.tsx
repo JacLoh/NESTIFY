@@ -514,7 +514,7 @@ const getFilteredAmenities = () => {
         {/* Map Section */}
         <TabsContent value="map" className="mt-0">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-lg overflow-hidden h-[500px] relative">
+            <div className="lg:col-span-2 bg-white rounded-lg overflow-hidden h-[500px] relative z-[1]">
               <Map 
                 properties={selectedProperty ? [selectedProperty] : []} 
                 amenities={selectedProperty ? getFilteredAmenities() : []} // Only show amenities if property is selected
