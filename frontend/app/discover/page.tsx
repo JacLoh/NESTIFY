@@ -11,7 +11,6 @@ interface Property {
   id: number;
   title: string;
   location: string;
-  town: string;
   price: number;
   description: string;
   image_url: string;
@@ -23,7 +22,6 @@ interface Property {
 
 export default function DiscoverPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTown, setSelectedTown] = useState<string>("any");
   const [selectedType, setSelectedType] = useState<string>("any");
   const [selectedPriceMin, setSelectedPriceMin] = useState<string>("");
   const [selectedPriceMax, setSelectedPriceMax] = useState<string>("");
@@ -70,8 +68,6 @@ export default function DiscoverPage() {
       (searchQuery === "" ||
         property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         property.location.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (selectedTown === "any" ||
-        property.town.toLowerCase().includes(selectedTown.toLowerCase())) &&
       (selectedType === "any" || property.type === selectedType) &&
       (selectedPriceMin === "" ||
         property.price >= parseInt(selectedPriceMin)) &&
@@ -130,24 +126,7 @@ export default function DiscoverPage() {
             </div>
           </div>
 
-          <div>
-            <label className="text-sm font-medium mb-2 block">Town</label>
-            <Select defaultValue="any" onValueChange={setSelectedTown}>
-              <SelectTrigger>
-                <SelectValue placeholder="Any" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
-                {Array.from(
-                  new Set(properties.map((property) => property.town))
-                ).map((town) => (
-                  <SelectItem key={town} value={town}>
-                    {town}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+
         </div>
 
         <div>
@@ -178,7 +157,7 @@ export default function DiscoverPage() {
 
       {/* Property List */}
       {!loading && !error && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {currentProperties.length > 0 ? (
             currentProperties.map((property) => (
               <PropertyCard 
