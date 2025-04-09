@@ -39,7 +39,7 @@ export default function BookmarkedPage() {
 
     const fetchPropertyBookmarks = async () => {
       try {
-        const res = await fetch(`http://localhost:5001/api/bookmarks/${userId}`, {
+        const res = await fetch(`http://localhost:5000/api/bookmarks/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Failed to fetch property bookmarks");
@@ -66,7 +66,7 @@ export default function BookmarkedPage() {
         }
 
         try {
-          const res = await fetch(`http://localhost:5001/api/blog-bookmarks/${userId}`, {
+          const res = await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           if (!res.ok) throw new Error("Failed to fetch blog bookmarks");

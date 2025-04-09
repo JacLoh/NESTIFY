@@ -22,7 +22,7 @@ export default function BlogBookmarksPage() {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`, {
+      const res = await fetch(`http://localhost:5001/api/blog-bookmarks/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch blog bookmarks");
@@ -45,7 +45,7 @@ export default function BlogBookmarksPage() {
     if (!token || !userId) return;
   
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -71,7 +71,7 @@ export default function BlogBookmarksPage() {
     if (!token || !userId) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
