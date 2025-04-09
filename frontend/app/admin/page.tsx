@@ -23,6 +23,7 @@ interface Property extends PropertyInput {
 
 
 export default function AdminPage() {
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const router = useRouter();
   const [role, setRole] = useState<string | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -67,32 +68,54 @@ export default function AdminPage() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    // Frontend Validation
-    if (!form.title || !form.location || !form.price || !form.description || !form.imageUrl || !form.type) {
-      setError("Please fill in all required fields.");
-      return;
-    }
+  // Frontend validation
+  if (
+    !form.title ||
+    !form.location ||
+    !form.price ||
+    !form.description ||
+    !form.type ||
+    !imageFile
+  ) {
+    setError("Please fill in all required fields and upload an image.");
+    return;
+  }
 
-    try {
-      await axios.post("/properties", form);
-      await loadProperties();
-      setForm({
-        title: "",
-        location: "",
-        price: 0,
-        description: "",
-        imageUrl: "",
-        type: "",
-        latitude: 0,
-        longitude: 0,
-      });
-      setError("");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to add property");
-    }
-  };
+  try {
+    // Step 1: Upload image file
+    const imageFormData = new FormData();
+    imageFormData.append("file", imageFile);
+
+    const uploadRes = await axios.post("/upload", imageFormData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    const imageUrl = uploadRes.data.url; // Assume backend returns { url: "https://..." }
+
+    // Step 2: Submit the form with imageUrl included
+    await axios.post("/properties", { ...form, imageUrl });
+
+    // Step 3: Refresh and reset form
+    await loadProperties();
+    setForm({
+      title: "",
+      location: "",
+      price: 0,
+      description: "",
+      imageUrl: "",
+      type: "",
+      latitude: 0,
+      longitude: 0,
+    });
+    setImageFile(null);
+    setError("");
+  } catch (err: any) {
+    setError(err.response?.data?.message || "Failed to add property");
+  }
+};
+
 
   const handleDelete = async (id: number) => {
     // Show confirmation dialog
@@ -194,15 +217,36 @@ export default function AdminPage() {
           className="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 md:col-span-2"
         />
 
-        <input
-          type="text"
-          name="imageUrl"
-          value={form.imageUrl}
-          onChange={handleChange}
-          placeholder="Image URL"
-          required
-          className="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 md:col-span-2"
-        />
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Upload Image</label>
+          <div className="flex items-center space-x-4">
+            <label className="flex items-center px-4 py-2 bg-blue-50 text-blue-700 rounded-lg shadow cursor-pointer hover:bg-blue-100 transition">
+              <svg
+                className="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12v8m0 0l-3-3m3 3l3-3m-3-3V4" />
+              </svg>
+              Choose File
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setImageFile(file);
+                }}
+                required
+              />
+            </label>
+            <span className="text-sm text-gray-600">
+              {imageFile ? imageFile.name : "No file selected"}
+            </span>
+          </div>
+        </div>
 
         <button
           type="submit"

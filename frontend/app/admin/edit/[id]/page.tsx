@@ -21,6 +21,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
   const [property, setProperty] = useState<Property | null>(null);
   const [error, setError] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => {
     const fetchProperty = async () => {
@@ -61,7 +62,23 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
 
     try {
       setSaving(true);
-      await axios.put(`/properties/${params.id}`, property);
+
+      const formData = new FormData();
+      formData.append("title", property.title);
+      formData.append("location", property.location);
+      formData.append("price", property.price.toString());
+      formData.append("type", property.type);
+      formData.append("latitude", property.latitude.toString());
+      formData.append("longitude", property.longitude.toString());
+      formData.append("description", property.description);
+      if (imageFile) {
+        formData.append("image", imageFile); // assumes backend supports multipart uploads
+      }
+
+      await axios.put(`/properties/${params.id}`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
       router.push("/admin");
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to update property");
@@ -99,7 +116,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.title}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
 
@@ -111,7 +128,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.location}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
 
@@ -123,7 +140,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.price}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
 
@@ -135,7 +152,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.type}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
 
@@ -147,7 +164,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.latitude}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
 
@@ -159,7 +176,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               value={property.longitude}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
         </div>
@@ -172,19 +189,23 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
             onChange={handleChange}
             required
             rows={4}
-            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full p-3 border border-gray-300 rounded-lg"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Current Image</label>
+          <img src={property.imageUrl} alt="Current Property" className="h-40 rounded mb-4" />
+
+          <label className="block text-sm font-medium text-gray-700 mb-1">Upload New Image</label>
           <input
-            type="text"
-            name="imageUrl"
-            value={property.imageUrl}
-            onChange={handleChange}
-            required
-            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) setImageFile(file);
+            }}
+            className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200"
           />
         </div>
 

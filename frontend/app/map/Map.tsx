@@ -4,13 +4,13 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
 interface Property {
-  id: string;
+  id: string | number;
   title: string;
   location: string;
   price: number;
-  bedrooms?: number;
-  bathrooms?: number;
-  sqft?: number;
+  description: string;
+  image_url: string;
+  type: string;
   latitude: number;
   longitude: number;
 }
@@ -106,7 +106,7 @@ export default function Map({
           <h3 style="font-weight: bold; margin-bottom: 5px;">${property.title}</h3>
           <p>${property.location}</p>
           <p>$${property.price.toLocaleString()}</p>
-          <p>${property.bedrooms || 0} beds · ${property.bathrooms || 0} baths · ${property.sqft || 0} sqft</p>
+          <p>${property.type}</p>
         </div>
       `;
       
