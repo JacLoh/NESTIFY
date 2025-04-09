@@ -120,7 +120,7 @@ export default function MyBlogsPage() {
             <BlogCard
               key={blog.blog_id}
               blog={{ ...blog, id: blog.blog_id }}
-              onSelect={(b : any) => setSelectedBlog(b)}
+              // onSelect={(b : any) => setSelectedBlog(b)}
             />
           ))}
         </div>

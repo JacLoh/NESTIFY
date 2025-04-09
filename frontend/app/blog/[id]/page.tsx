@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Blog } from "@/types/Blog";
@@ -9,6 +9,12 @@ import { Blog } from "@/types/Blog";
 export default function BlogDetailPage() {
   const { id } = useParams();
   const router = useRouter();
+
+  // new change
+  const searchParams = useSearchParams();
+  const editable = searchParams.get("editable") === "true";
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
 
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,29 +27,67 @@ export default function BlogDetailPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
 
+  // useEffect(() => {
+  //   const token = localStorage.getItem("token");
+  //   const userId = localStorage.getItem("userId");
+
+  //   if (!token || !userId) {
+  //     router.push("/login");
+  //     return;
+  //   }
+
+  //   const fetchBlog = async () => {
+  //     try {
+  //       const response = await fetch(`http://localhost:5000/api/blogs/${id}`, {
+  //         headers: { Authorization: `Bearer ${token}` },
+  //       });
+
+  //       if (!response.ok) {
+  //         throw new Error("Failed to fetch blog.");
+  //       }
+
+  //       const blogData = await response.json();
+  //       setBlog(blogData);
+
+  //       // Initialize edit fields with existing blog data
+  //       setEditTitle(blogData.title || "");
+  //       setEditType(blogData.type || "");
+  //       setEditDescription(blogData.description || "");
+  //       setEditImageUrl(blogData.image_url || "");
+  //     } catch (err) {
+  //       setError("Error loading blog data.");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchBlog();
+  // }, [id, router]);
+
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
-
-    if (!token || !userId) {
+    const uid = localStorage.getItem("userId");
+  
+    if (!token || !uid) {
       router.push("/login");
       return;
     }
-
+  
+    setCurrentUserId(parseInt(uid)); // ✅ Set logged-in user ID
+  
     const fetchBlog = async () => {
       try {
         const response = await fetch(`http://localhost:5000/api/blogs/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-
+  
         if (!response.ok) {
           throw new Error("Failed to fetch blog.");
         }
-
+  
         const blogData = await response.json();
         setBlog(blogData);
-
-        // Initialize edit fields with existing blog data
+  
         setEditTitle(blogData.title || "");
         setEditType(blogData.type || "");
         setEditDescription(blogData.description || "");
@@ -54,7 +98,7 @@ export default function BlogDetailPage() {
         setLoading(false);
       }
     };
-
+  
     fetchBlog();
   }, [id, router]);
 
@@ -150,6 +194,7 @@ export default function BlogDetailPage() {
       </p>
     );
   }
+  const isOwner = blog?.user_id === currentUserId;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -159,30 +204,26 @@ export default function BlogDetailPage() {
           <div>
             {!isEditing ? (
               <>
-                <h1 className="text-3xl font-bold text-gray-800">
-                  {blog.title}
-                </h1>
+                <h1 className="text-3xl font-bold text-gray-800">{blog.title}</h1>
                 <p className="text-sm text-gray-500 mt-1">
                   {new Date(blog.created_at).toLocaleString()}
                 </p>
               </>
-            ) : (
+            ) : editable ? (
               <div className="mb-2">
-                <label className="block text-sm text-gray-700 font-medium mb-1">
-                  Title
-                </label>
+                <label className="block text-sm text-gray-700 font-medium mb-1">Title</label>
                 <input
                   className="w-full border border-gray-300 rounded px-3 py-2"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                 />
               </div>
-            )}
+            ) : null}
           </div>
-
-          {/* Top Right Buttons */}
+  
+          {/* Edit and Delete buttons */}
           <div className="space-x-2">
-            {!isEditing ? (
+            {editable && isOwner && !isEditing ? (
               <>
                 <Button
                   variant="outline"
@@ -199,47 +240,41 @@ export default function BlogDetailPage() {
                   Delete
                 </Button>
               </>
-            ) : (
+            ) : isEditing ? (
               <>
                 <Button variant="outline" onClick={() => setIsEditing(false)}>
                   Cancel
                 </Button>
                 <Button onClick={handleUpdate}>Save</Button>
               </>
-            )}
+            ) : null}
           </div>
         </div>
-
-        {/* If not editing, show image. If editing, show input */}
+  
+        {/* Image */}
         {!isEditing ? (
           <img
             src={blog.image_url ?? "/placeholder.jpg"}
             alt={blog.title ?? "Blog Image"}
             className="w-full h-56 object-cover rounded mb-6"
           />
-        ) : (
+        ) : editable ? (
           <div className="mb-6">
-            <label className="block text-sm text-gray-700 font-medium mb-1">
-              Image URL
-            </label>
+            <label className="block text-sm text-gray-700 font-medium mb-1">Image URL</label>
             <input
               className="w-full border border-gray-300 rounded px-3 py-2"
               value={editImageUrl}
               onChange={(e) => setEditImageUrl(e.target.value)}
             />
           </div>
-        )}
-
-        {/* Category / Type */}
+        ) : null}
+  
+        {/* Category */}
         {!isEditing ? (
-          <p className="text-sm text-blue-600 font-semibold mb-4">
-            {blog.type}
-          </p>
-        ) : (
+          <p className="text-sm text-blue-600 font-semibold mb-4">{blog.type}</p>
+        ) : editable ? (
           <div className="mb-4">
-            <label className="block text-sm text-gray-700 font-medium mb-1">
-              Category
-            </label>
+            <label className="block text-sm text-gray-700 font-medium mb-1">Category</label>
             <select
               className="w-full border border-gray-300 rounded px-3 py-2"
               value={editType}
@@ -253,26 +288,24 @@ export default function BlogDetailPage() {
               <option value="Property Market">Property Market</option>
             </select>
           </div>
-        )}
-
-        {/* Description (only) */}
+        ) : null}
+  
+        {/* Description */}
         {!isEditing ? (
           <p className="text-base leading-relaxed text-gray-700 whitespace-pre-wrap">
             {blog.description}
           </p>
-        ) : (
+        ) : editable ? (
           <div className="mb-4">
-            <label className="block text-sm text-gray-700 font-medium mb-1">
-              Description
-            </label>
+            <label className="block text-sm text-gray-700 font-medium mb-1">Description</label>
             <textarea
               className="w-full border border-gray-300 rounded px-3 py-2 min-h-[80px]"
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
             ></textarea>
           </div>
-        )}
-
+        ) : null}
+  
         {/* Back Button */}
         {!isEditing && (
           <div className="mt-6">
@@ -284,4 +317,5 @@ export default function BlogDetailPage() {
       </div>
     </div>
   );
+  
 }
