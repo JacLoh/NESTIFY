@@ -1,6 +1,8 @@
+
 const bcrypt = require("bcryptjs");
 const { registerUser, loginUser, updateUserPassword } = require("../services/authService");
 const { getUserByEmail } = require("../repositories/userRepository");
+
 
 const register = async (req, res) => {
     try {
@@ -21,6 +23,7 @@ const login = async (req, res) => {
         res.status(401).json({ message: error.message });
     }
 };
+
 
 const resetPassword = async (req, res) => {
   try {
@@ -78,3 +81,4 @@ const changePassword= async(req,res) => {
 // };
 
 module.exports = { register, login, resetPassword, changePassword };
+

@@ -1,10 +1,9 @@
 const pool = require("../config/db");
-const bcrypt=require("bcryptjs");
 
 const createUser = async (firstName, lastName, email, hashedPassword, role) => {
     const [result] = await pool.query(
-        "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",//removed role
-        [firstName, lastName, email, hashedPassword]
+        "INSERT INTO users (first_name, last_name, email, password, role) VALUES (?, ?, ?, ?, ?)",
+        [firstName, lastName, email, hashedPassword, role]
     );
     return result;
 };
@@ -19,7 +18,7 @@ const isAdminEmail = async (email) => {
     return rows.length > 0;
 };
 
-// Update password logic
+
 const updatePassword = async (email, hashedPassword) => {
     const [result] = await pool.query(
         "UPDATE users SET password = ? WHERE email = ?",
@@ -32,3 +31,4 @@ const updatePassword = async (email, hashedPassword) => {
 };
 
 module.exports = { createUser, getUserByEmail, isAdminEmail, updatePassword };
+
