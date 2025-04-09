@@ -69,7 +69,7 @@ const PropertyCard = ({
   isSelected?: boolean;
 }) => {
   // Format price with commas
-  const formattedPrice = new Intl.NumberFormat("en-US", {
+  const formattedPrice = new Intl.NumberFormat("en-SG", {
     currency: "SGD",
   }).format(price);
   return (

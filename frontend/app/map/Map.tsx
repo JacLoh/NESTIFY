@@ -101,11 +101,16 @@ export default function Map({
 
     // ✅ Add property markers and track them
     properties.forEach(property => {
+      const formattedPrice = new Intl.NumberFormat("en-SG", {
+        currency: "SGD",
+        minimumFractionDigits: 0
+      }).format(property.price);
+
       const popupContent = `
         <div>
           <h3 style="font-weight: bold; margin-bottom: 5px;">${property.title}</h3>
           <p>${property.location}</p>
-          <p>$${property.price.toLocaleString()}</p>
+          <p>$${formattedPrice}</p>
           <p>${property.type}</p>
         </div>
       `;
