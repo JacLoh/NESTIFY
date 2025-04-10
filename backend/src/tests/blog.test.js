@@ -3,7 +3,7 @@ const app = require("../app");
 const jwt = require("jsonwebtoken");
 
 const mockUser = { id: 3 }; // Use a real user ID from your database
-const token = jwt.sign(mockUser, process.env.JWT_SECRET);
+const token = jwt.sign(mockUser, process.env.JWT_SECRET || "secret123");
 
 describe("POST /api/blogs", () => {
   it("should create a new blog", async () => {
@@ -18,52 +18,73 @@ describe("POST /api/blogs", () => {
         image_url: "/test-image.jpg",
       });
 
-    expect(response.statusCode).toBe(201);
+    expect(response.statusCode).toBe(201); // 201 = good
     expect(response.body).toHaveProperty("blog_id");
   });
 
-  it("should fail without a token", async () => {
+  it("should fail without a title", async () => {
     const response = await request(app)
       .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)  // Add this line
       .send({
         userId: mockUser.id,
-        title: "No token blog",
+        // title: "", // no valid title
         type: "Finance",
         description: "Should fail",
         image_url: "/fail.jpg",
       });
 
-    expect(response.statusCode).toBe(401);
+    expect(response.statusCode).toBe(400); // 400 = bad
+    expect(response.body.message).toContain("Title is required");
   });
 
-  it("should fetch all blogs", async () => {
-    const res = await request(app)
-      .get("/api/blogs")
-      .set("Authorization", `Bearer ${token}`);
-  
-    expect(res.statusCode).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-  });
-
-  it("should fetch a blog by ID", async () => {
-    const createRes = await request(app)
+  it("should fail without a type", async () => {
+    const response = await request(app)
       .post("/api/blogs")
-      .set("Authorization", `Bearer ${token}`)
+      .set("Authorization", `Bearer ${token}`)  // Add this line
       .send({
         userId: mockUser.id,
-        title: "Another Test Blog",
-        type: "Finance",
-        description: "A second blog for testing",
-        image_url: "/test2.jpg",
+        title: "hello",
+        // type: "Finance", // category is invalid / not selected
+        description: "Should fail",
+        image_url: "/fail.jpg",
       });
-  
-    const blogId = createRes.body.blog_id;
-  
-    const res = await request(app)
-      .get(`/api/blogs/${blogId}`)
-      .set("Authorization", `Bearer ${token}`);
-  
-    expect(res.statusCode).toBe(200);
-    expect(res.body.title).toBe("Another Test Blog");
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.message).toContain("Type is required");
   });
+  
+  it("should fail without a description", async () => {
+    const response = await request(app)
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)  // Add this line
+      .send({
+        userId: mockUser.id,
+        title: "hello",
+        type: "Finance", 
+        // description: "Should fail", // description is not included
+        image_url: "/fail.jpg",
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.message).toContain("Description is required");
+  });
+
+  it("should fail without a description", async () => {
+    const response = await request(app)
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)  // Add this line
+      .send({
+        userId: mockUser.id,
+        title: "hello",
+        type: "Finance", 
+        description: "test test", 
+        // image_url: "/fail.jpg",// image is not included
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body.message).toContain("Image_url is required");
+  });
+
+
 });

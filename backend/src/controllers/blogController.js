@@ -3,14 +3,16 @@ const blogService = require("../services/blogService");
 const createBlog = async (req, res) => {
   try {
     const { userId, title, type, description, image_url } = req.body;
-    const blogId = await blogService.createBlog(
-      userId,
-      title,
-      type,
-      description,
-      image_url
-    );
+
+    // ✅ Basic validation before DB call
+    if (!title) return res.status(400).json({ message: "Title is required" });
+    if (!type) return res.status(400).json({ message: "Type is required" });
+    if (!description) return res.status(400).json({ message: "Description is required" });
+    if (!image_url) return res.status(400).json({ message: "Image_url is required" });
+
+    const blogId = await blogService.createBlog(userId, title, type, description, image_url);
     return res.status(201).json({ blog_id: blogId });
+
   } catch (error) {
     console.error("Error creating blog:", error);
     return res.status(500).json({ message: "Internal Server Error" });

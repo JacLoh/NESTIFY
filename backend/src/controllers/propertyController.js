@@ -13,9 +13,19 @@ module.exports = {
         const { title, location, price, description, type, latitude, longitude } = req.body;
         const imageFile = req.file;
 
-        if (!title || !location || !price || !description || !type || latitude === undefined || longitude === undefined || !imageFile) {
-            return res.status(400).json({ message: "All fields and image are required." });
-        }
+        // if (!title || !location || !price || !description || !type || latitude === undefined || longitude === undefined || !imageFile) {
+        //     return res.status(400).json({ message: "All fields and image are required." });
+        // }
+
+        if (!title) return res.status(400).json({ message: "Title is required." });
+        if (!location) return res.status(400).json({ message: "Location is required." });
+        if (!price) return res.status(400).json({ message: "Price is required." });
+        if (!description) return res.status(400).json({ message: "Description is required." });
+        if (!type) return res.status(400).json({ message: "Type is required." });
+        if (latitude === undefined) return res.status(400).json({ message: "Latitude is required." });
+        if (longitude === undefined) return res.status(400).json({ message: "Longitude is required." });
+        if (!imageFile) return res.status(400).json({ message: "Image is required." });
+        
 
         try {
             const imageUrl = `/uploads/${imageFile.filename}`;
