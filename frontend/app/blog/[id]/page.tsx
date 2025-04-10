@@ -26,6 +26,12 @@ export default function BlogDetailPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
 
+  const [titleError, setTitleError] = useState("");
+  const [typeError, setTypeError] = useState("");
+  const [descriptionError, setDescriptionError] = useState("");
+  const [imageUrlError, setImageUrlError] = useState("");
+
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     const uid = localStorage.getItem("userId");
@@ -103,15 +109,43 @@ export default function BlogDetailPage() {
   };
 
   const handleUpdate = async () => {
-    if (!blog) return;
-
+    let hasError = false;
+  
+    // Reset errors
+    setTitleError("");
+    setTypeError("");
+    setDescriptionError("");
+    setImageUrlError("");
+  
+    if (!editTitle.trim()) {
+      setTitleError("Title is required.");
+      hasError = true;
+    }
+  
+    if (!editType.trim()) {
+      setTypeError("Please select a category.");
+      hasError = true;
+    }
+  
+    if (!editDescription.trim()) {
+      setDescriptionError("Description is required.");
+      hasError = true;
+    }
+  
+    if (!editImageUrl.trim()) {
+      setImageUrlError("Image URL is required.");
+      hasError = true;
+    }
+  
+    if (hasError) return;
+  
     try {
       const token = localStorage.getItem("token");
       if (!token) {
         router.push("/login");
         return;
       }
-
+  
       const response = await fetch(
         `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
@@ -128,11 +162,11 @@ export default function BlogDetailPage() {
           }),
         }
       );
-
+  
       if (!response.ok) {
         throw new Error("Failed to update blog.");
       }
-
+  
       const updated = await response.json();
       setBlog(updated);
       setIsEditing(false);
@@ -142,6 +176,8 @@ export default function BlogDetailPage() {
       alert("An error occurred while updating the blog.");
     }
   };
+  
+  
 
   if (loading) {
     return <p className="text-center py-10 text-lg">Loading...</p>;
@@ -179,13 +215,15 @@ export default function BlogDetailPage() {
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                 />
+                {titleError && <p className="text-red-500 text-sm mt-1">{titleError}</p>}
+
               </div>
             ) : null}
           </div>
 
           {/* Edit and Delete buttons */}
           <div className="space-x-2">
-            {editable && isOwner && !isEditing && (
+            {editable && (isOwner || isAdmin) && !isEditing && (
               <Button
                 variant="outline"
                 onClick={() => setIsEditing(true)}
@@ -230,6 +268,8 @@ export default function BlogDetailPage() {
               value={editImageUrl}
               onChange={(e) => setEditImageUrl(e.target.value)}
             />
+            {imageUrlError && <p className="text-red-500 text-sm mt-1">{imageUrlError}</p>}
+
           </div>
         ) : null}
 
@@ -246,11 +286,11 @@ export default function BlogDetailPage() {
             >
               <option value="">Select category</option>
               <option value="Housing Tips">Housing Tips</option>
-              <option value="Finance">Finance</option>
               <option value="Home Improvement">Home Improvement</option>
               <option value="Neighborhood Guide">Neighborhood Guide</option>
-              <option value="Property Market">Property Market</option>
             </select>
+            {typeError && <p className="text-red-500 text-sm mt-1">{typeError}</p>}
+
           </div>
         ) : null}
 
@@ -267,6 +307,8 @@ export default function BlogDetailPage() {
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
             ></textarea>
+            {descriptionError && <p className="text-red-500 text-sm mt-1">{descriptionError}</p>}
+
           </div>
         ) : null}
 
