@@ -42,3 +42,13 @@
   color: red;
   text-align: center;
 }
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 35px; /* space for icon */
+}

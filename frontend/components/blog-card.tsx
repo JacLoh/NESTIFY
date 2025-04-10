@@ -4,10 +4,9 @@ import { useState, useEffect } from "react";
 import { Blog } from "@/types/Blog";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {Trash2, Bookmark, BookmarkCheck } from "lucide-react";
+import { Trash2, Bookmark, BookmarkCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-
 
 interface BlogCardProps {
   blog: Blog;
@@ -37,13 +36,11 @@ export default function BlogCard({
   const handleBookmarkToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
     if (bookmarked) {
       onRemoveBookmark?.(blog.id);
     } else {
       onBookmark?.(blog.id);
     }
-
     setBookmarked(!bookmarked);
   };
 
@@ -54,7 +51,7 @@ export default function BlogCard({
   };
 
   return (
-    <Link href={`/blog/${blog.id}`} className="block h-full">
+    <Link href={`/blog/${blog.id}?editable=true`} className="block h-full">
       <Card className="overflow-hidden h-full flex flex-col transition-shadow hover:shadow-md">
         <div className="relative h-48">
           <Image
@@ -63,8 +60,6 @@ export default function BlogCard({
             fill
             className="object-cover"
           />
-
-          {/* Bookmark or delete icon */}
           {showBookmarkButton && (
             <Button
               variant="ghost"
@@ -79,7 +74,6 @@ export default function BlogCard({
               )}
             </Button>
           )}
-
           {showDeleteButton && (
             <Button
               variant="ghost"
@@ -91,22 +85,15 @@ export default function BlogCard({
             </Button>
           )}
         </div>
-
         <CardHeader className="p-4 pb-2">
-          <div>
-            <span className="text-xs font-medium bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
-              {blog.type}
-            </span>
-            <h3 className="text-lg font-semibold mt-2">{blog.title}</h3>
-          </div>
+          <span className="text-xs font-medium bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+            {blog.type}
+          </span>
+          <h3 className="text-lg font-semibold mt-2">{blog.title}</h3>
         </CardHeader>
-
         <CardContent className="p-4 pt-0 flex-grow">
-          <p className="text-sm text-gray-600 line-clamp-3">
-            {blog.description}
-          </p>
+          <p className="text-sm text-gray-600 line-clamp-3">{blog.description}</p>
         </CardContent>
-
         <CardFooter className="p-4 pt-0 text-xs text-gray-500 flex justify-between">
           <span>{new Date(blog.created_at).toLocaleDateString()}</span>
         </CardFooter>
