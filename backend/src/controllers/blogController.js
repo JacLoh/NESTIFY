@@ -1,21 +1,26 @@
-const blogService = require("../services/blogService");
+const blogService = require('../services/blogService');
+const path = require('path');
+const fs = require('fs');
 
 const createBlog = async (req, res) => {
   try {
-    const { userId, title, type, description, image_url } = req.body;
-    const blogId = await blogService.createBlog(
-      userId,
-      title,
-      type,
-      description,
-      image_url
-    );
+    const { title, type, description } = req.body;
+    const userId = req.user.id;
+    const imageFile = req.file;
+
+    if (!title || !type || !description || !imageFile) {
+      return res.status(400).json({ message: 'All fields including image are required.' });
+    }
+
+    const imageUrl = `/uploads/${imageFile.filename}`;
+    const blogId = await blogService.createBlog(userId, title, type, description, imageUrl);
     return res.status(201).json({ blog_id: blogId });
   } catch (error) {
-    console.error("Error creating blog:", error);
-    return res.status(500).json({ message: "Internal Server Error" });
+    console.error('Error creating blog:', error);
+    return res.status(500).json({ message: 'Internal Server Error' });
   }
 };
+
 
 const getAllBlogs = async (req, res) => {
   try {
@@ -53,8 +58,6 @@ const getBlogsByUserId = async (req, res) => {
 const deleteBlog = async (req, res) => {
   try {
     const { id } = req.params;
-
-    // 1) Check if blog exists
     const existingBlog = await blogService.getBlogById(id);
     if (!existingBlog) {
       return res.status(404).json({ message: "Blog not found" });
@@ -64,8 +67,6 @@ const deleteBlog = async (req, res) => {
     if (existingBlog.user_id !== req.user.id && req.user.role !== "admin") {
       return res.status(403).json({ message: "Forbidden" });
     }
-
-    // 3) Proceed with deletion
     const affectedRows = await blogService.deleteBlog(id);
     if (affectedRows === 0) {
       return res.status(404).json({ message: "Blog not found" });
@@ -81,15 +82,17 @@ const deleteBlog = async (req, res) => {
 
 const updateBlog = async (req, res) => {
   try {
-    const { id } = req.params; // blog_id from the URL
-    const { title, type, description, image_url } = req.body;
+    const { id } = req.params;
+    const { title, type, description } = req.body;
+    const imageFile = req.file;
 
-    // 1) Check if blog exists
+    if (!title || !type || !description || !imageFile) {
+      return res.status(400).json({ message: 'All fields including image are required.' });
+    }
+
     const existingBlog = await blogService.getBlogById(id);
     if (!existingBlog) {
-      return res
-        .status(404)
-        .json({ message: "Blog not found" });
+      return res.status(404).json({ message: "Blog not found" });
     }
 
     // 2) Ownership check
@@ -97,20 +100,17 @@ const updateBlog = async (req, res) => {
       return res.status(403).json({ message: "Forbidden: Not blog owner" });
     }
 
-    // 3) Perform update
-    const updatedBlog = await blogService.updateBlog(
-      id,
-      title,
-      type,
-      description,
-      image_url
-    );
-
-    if (!updatedBlog) {
-      return res
-        .status(404)
-        .json({ message: "Blog not found or failed to update" });
+    if (existingBlog.image_url) {
+      const oldImagePath = path.join(__dirname, '..', 'public', existingBlog.image_url);
+      if (fs.existsSync(oldImagePath)) {
+        fs.unlinkSync(oldImagePath);
+      }
     }
+
+    const imageUrl = `/uploads/${imageFile.filename}`;
+
+
+    const updatedBlog = await blogService.updateBlog(id, title, type, description, imageUrl);
     return res.json(updatedBlog);
   } catch (error) {
     console.error("Error updating blog:", error);
