@@ -10,12 +10,11 @@ export default function BlogDetailPage() {
   const { id } = useParams();
   const router = useRouter();
 
-  // new change
   const searchParams = useSearchParams();
   const editable = searchParams.get("editable") === "true";
+
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
-
-
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,67 +26,32 @@ export default function BlogDetailPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
 
-  // useEffect(() => {
-  //   const token = localStorage.getItem("token");
-  //   const userId = localStorage.getItem("userId");
-
-  //   if (!token || !userId) {
-  //     router.push("/login");
-  //     return;
-  //   }
-
-  //   const fetchBlog = async () => {
-  //     try {
-  //       const response = await fetch(`http://localhost:5001/api/blogs/${id}`, {
-  //         headers: { Authorization: `Bearer ${token}` },
-  //       });
-
-  //       if (!response.ok) {
-  //         throw new Error("Failed to fetch blog.");
-  //       }
-
-  //       const blogData = await response.json();
-  //       setBlog(blogData);
-
-  //       // Initialize edit fields with existing blog data
-  //       setEditTitle(blogData.title || "");
-  //       setEditType(blogData.type || "");
-  //       setEditDescription(blogData.description || "");
-  //       setEditImageUrl(blogData.image_url || "");
-  //     } catch (err) {
-  //       setError("Error loading blog data.");
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchBlog();
-  // }, [id, router]);
-
   useEffect(() => {
     const token = localStorage.getItem("token");
     const uid = localStorage.getItem("userId");
-  
+    const role = localStorage.getItem("role");
+
     if (!token || !uid) {
       router.push("/login");
       return;
     }
-  
-    setCurrentUserId(parseInt(uid)); // ✅ Set logged-in user ID
-  
+
+    setCurrentUserId(parseInt(uid));
+    setUserRole(role);
+
     const fetchBlog = async () => {
       try {
         const response = await fetch(`http://localhost:5001/api/blogs/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-  
+
         if (!response.ok) {
           throw new Error("Failed to fetch blog.");
         }
-  
+
         const blogData = await response.json();
         setBlog(blogData);
-  
+
         setEditTitle(blogData.title || "");
         setEditType(blogData.type || "");
         setEditDescription(blogData.description || "");
@@ -98,11 +62,10 @@ export default function BlogDetailPage() {
         setLoading(false);
       }
     };
-  
+
     fetchBlog();
   }, [id, router]);
 
-  // Deleting the blog
   const handleDelete = async () => {
     if (!blog) return;
     const confirmed = window.confirm(
@@ -139,7 +102,6 @@ export default function BlogDetailPage() {
     }
   };
 
-  // Updating the blog (PUT or PATCH)
   const handleUpdate = async () => {
     if (!blog) return;
 
@@ -153,7 +115,7 @@ export default function BlogDetailPage() {
       const response = await fetch(
         `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
-          method: "PUT", // or PATCH
+          method: "PUT",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -172,9 +134,7 @@ export default function BlogDetailPage() {
       }
 
       const updated = await response.json();
-      // Update the blog in state
       setBlog(updated);
-      // Turn off edit mode
       setIsEditing(false);
       alert("Blog updated successfully.");
     } catch (err) {
@@ -194,7 +154,9 @@ export default function BlogDetailPage() {
       </p>
     );
   }
+
   const isOwner = blog?.user_id === currentUserId;
+  const isAdmin = userRole === "admin";
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -220,37 +182,39 @@ export default function BlogDetailPage() {
               </div>
             ) : null}
           </div>
-  
+
           {/* Edit and Delete buttons */}
           <div className="space-x-2">
-            {editable && isOwner && !isEditing ? (
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => setIsEditing(true)}
-                  className="mr-2"
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  onClick={handleDelete}
-                  className="bg-red-600 hover:bg-red-700"
-                >
-                  Delete
-                </Button>
-              </>
-            ) : isEditing ? (
+            {editable && isOwner && !isEditing && (
+              <Button
+                variant="outline"
+                onClick={() => setIsEditing(true)}
+                className="mr-2"
+              >
+                Edit
+              </Button>
+            )}
+
+            {editable && (isOwner || isAdmin) && !isEditing && (
+              <Button
+                variant="destructive"
+                onClick={handleDelete}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Delete
+              </Button>
+            )}
+            {isEditing && (
               <>
                 <Button variant="outline" onClick={() => setIsEditing(false)}>
                   Cancel
                 </Button>
                 <Button onClick={handleUpdate}>Save</Button>
               </>
-            ) : null}
+            )}
           </div>
         </div>
-  
+
         {/* Image */}
         {!isEditing ? (
           <img
@@ -268,7 +232,7 @@ export default function BlogDetailPage() {
             />
           </div>
         ) : null}
-  
+
         {/* Category */}
         {!isEditing ? (
           <p className="text-sm text-blue-600 font-semibold mb-4">{blog.type}</p>
@@ -289,7 +253,7 @@ export default function BlogDetailPage() {
             </select>
           </div>
         ) : null}
-  
+
         {/* Description */}
         {!isEditing ? (
           <p className="text-base leading-relaxed text-gray-700 whitespace-pre-wrap">
@@ -305,7 +269,7 @@ export default function BlogDetailPage() {
             ></textarea>
           </div>
         ) : null}
-  
+
         {/* Back Button */}
         {!isEditing && (
           <div className="mt-6">
@@ -317,5 +281,4 @@ export default function BlogDetailPage() {
       </div>
     </div>
   );
-  
 }

@@ -37,7 +37,8 @@ const {
   deleteBlog,
   updateBlog,
 } = require("../controllers/blogController");
-
+const { verifyAdmin } = require("../middleware/authMiddleware");
+router.delete("/blogs/:id", verifyAdmin, deleteBlog);
 // Create a new blog
 router.post("/", verifyToken, createBlog);
 
