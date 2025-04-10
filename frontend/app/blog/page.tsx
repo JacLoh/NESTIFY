@@ -131,7 +131,7 @@ export default function BlogPage() {
       if (!res.ok) throw new Error("Failed to create blog");
 
       const { blog_id } = await res.json();
-      const newBlogRes = await fetch(`http://localhost:1/api/blogs/${blog_id}`, {
+      const newBlogRes = await fetch(`http://localhost:5001/api/blogs/${blog_id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const newBlog = await newBlogRes.json();

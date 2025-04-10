@@ -62,19 +62,23 @@ const deleteBlog = async (req, res) => {
     if (!existingBlog) {
       return res.status(404).json({ message: "Blog not found" });
     }
-    if (existingBlog.user_id !== req.user.id) {
-      return res.status(403).json({ message: "Forbidden: Not blog owner" });
+
+    // 2) Check if this user is the owner or an admin
+    if (existingBlog.user_id !== req.user.id && req.user.role !== "admin") {
+      return res.status(403).json({ message: "Forbidden" });
     }
     const affectedRows = await blogService.deleteBlog(id);
     if (affectedRows === 0) {
       return res.status(404).json({ message: "Blog not found" });
     }
+
     return res.json({ message: "Blog deleted successfully" });
   } catch (error) {
     console.error("Error deleting blog:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 
 const updateBlog = async (req, res) => {
   try {
@@ -90,8 +94,9 @@ const updateBlog = async (req, res) => {
     if (!existingBlog) {
       return res.status(404).json({ message: "Blog not found" });
     }
-    
-    if (existingBlog.user_id !== req.user.id) {
+
+    // 2) Ownership check
+    if (existingBlog.user_id !== req.user.id && req.user.role !== "admin"){
       return res.status(403).json({ message: "Forbidden: Not blog owner" });
     }
 

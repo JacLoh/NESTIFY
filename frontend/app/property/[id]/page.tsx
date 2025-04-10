@@ -361,8 +361,19 @@ export default function PropertyDetailPage() {
       </div>
 
       <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
-        <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover" />
+        <img
+          src={
+            property.image_url
+              ? property.image_url.startsWith("http")
+                ? property.image_url
+                : `http://localhost:5001${property.image_url}`
+              : "/placeholder.jpg"
+          }
+          alt={property.title}
+          className="w-full h-96 object-cover"
+        />
       </div>
+
 
       <div className="grid md:grid-cols-2 gap-6 mb-10">
         <div className="space-y-2">
