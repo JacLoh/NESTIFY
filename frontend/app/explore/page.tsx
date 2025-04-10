@@ -71,7 +71,7 @@ const PropertyCard = ({
 }) => {
   const resolvedImageUrl = image_url.startsWith("http")
     ? image_url
-    : `http://localhost:5000${image_url}`;
+    : `http://localhost:5001${image_url}`;
 
   const formattedPrice = new Intl.NumberFormat("en-SG", {
     currency: "SGD",
@@ -148,7 +148,7 @@ export default function ExplorePage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5000/api/properties");
+        const response = await fetch("http://localhost:5001/api/properties");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }

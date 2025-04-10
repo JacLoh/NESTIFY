@@ -77,7 +77,7 @@ export default function BlogDetailPage() {
   
     const fetchBlog = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/blogs/${id}`, {
+        const response = await fetch(`http://localhost:5001/api/blogs/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
   
@@ -118,7 +118,7 @@ export default function BlogDetailPage() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/blogs/${blog.blog_id}`,
+        `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
           method: "DELETE",
           headers: {
@@ -151,7 +151,7 @@ export default function BlogDetailPage() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/blogs/${blog.blog_id}`,
+        `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
           method: "PUT", // or PATCH
           headers: {

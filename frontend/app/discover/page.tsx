@@ -40,7 +40,7 @@ export default function DiscoverPage() {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch("http://localhost:5000/api/properties");
+        const response = await fetch("http://localhost:5001/api/properties");
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
         const data = await response.json();
@@ -163,7 +163,7 @@ export default function DiscoverPage() {
             currentProperties.map((property) => {
               const resolvedImageUrl = property.image_url.startsWith("http")
                 ? property.image_url
-                : `http://localhost:5000${property.image_url}`;
+                : `http://localhost:5001${property.image_url}`;
 
               return (
                 <PropertyCard

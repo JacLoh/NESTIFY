@@ -78,8 +78,8 @@ export default function PropertyDetailPage() {
     const fetchPropertyData = async () => {
       try {
         const [propertyRes, bookmarkRes] = await Promise.all([
-          fetch(`http://localhost:5000/api/properties/${id}`),
-          fetch(`http://localhost:5000/api/bookmarks/check/${userId}/${id}`, {
+          fetch(`http://localhost:5001/api/properties/${id}`),
+          fetch(`http://localhost:5001/api/bookmarks/check/${userId}/${id}`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
@@ -330,7 +330,7 @@ export default function PropertyDetailPage() {
       const updated = bookmarks.filter((pid: number) => pid !== Number(id));
       localStorage.setItem("bookmarkedProperties", JSON.stringify(updated));
     } else {
-      const res = await fetch("http://localhost:5000/api/bookmarks", {
+      const res = await fetch("http://localhost:5001/api/bookmarks", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ userId, propertyId: id }),

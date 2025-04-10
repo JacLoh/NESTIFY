@@ -70,10 +70,10 @@ export default function BlogPage() {
         setLoading(true);
 
         const [blogsRes, bookmarksRes] = await Promise.all([
-          fetch("http://localhost:5000/api/blogs", {
+          fetch("http://localhost:5001/api/blogs", {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`, {
+          fetch(`http://localhost:5001/api/blog-bookmarks/${userId}`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
@@ -113,7 +113,7 @@ export default function BlogPage() {
 
     try {
       setSubmitting(true);
-      const res = await fetch("http://localhost:5000/api/blogs", {
+      const res = await fetch("http://localhost:5001/api/blogs", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -131,7 +131,7 @@ export default function BlogPage() {
       if (!res.ok) throw new Error("Failed to create blog");
 
       const { blog_id } = await res.json();
-      const newBlogRes = await fetch(`http://localhost:5000/api/blogs/${blog_id}`, {
+      const newBlogRes = await fetch(`http://localhost:1/api/blogs/${blog_id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const newBlog = await newBlogRes.json();
@@ -155,7 +155,7 @@ export default function BlogPage() {
     if (!token || !userId) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -174,7 +174,7 @@ export default function BlogPage() {
   const handleUnbookmark = async (blogId: number) => {
     if (!token || !userId) return;
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
