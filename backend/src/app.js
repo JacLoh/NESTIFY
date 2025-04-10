@@ -25,7 +25,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
 app.use("/api/upload", uploadRoutes); 
-
 app.use("/api/blogs", blogRoutes);
 app.use("/api/blog-bookmarks", blogBookmarkRoutes); // blog
 

@@ -169,10 +169,8 @@ export default function DiscoverPage() {
                 <PropertyCard
                   key={property.id}
                   {...property}
+                  town={property.location.split(',')[0]?.trim() || 'Unknown'}
                   image_url={resolvedImageUrl}
-                  bedrooms={property.bedrooms || 0}
-                  bathrooms={property.bathrooms || 0}
-                  sqft={property.sqft || 0}
                 />
               );
             })
