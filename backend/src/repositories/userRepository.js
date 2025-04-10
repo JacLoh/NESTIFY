@@ -18,4 +18,17 @@ const isAdminEmail = async (email) => {
     return rows.length > 0;
 };
 
-module.exports = { createUser, getUserByEmail, isAdminEmail };
+
+const updatePassword = async (email, hashedPassword) => {
+    const [result] = await pool.query(
+        "UPDATE users SET password = ? WHERE email = ?",
+        [hashedPassword, email]
+    );
+    if (result.affectedRows === 0) {
+        throw new Error("No password was updated. Please check the email or try again.");
+    }
+    return { success: true, message: "Password updated successfully." };
+};
+
+module.exports = { createUser, getUserByEmail, isAdminEmail, updatePassword };
+

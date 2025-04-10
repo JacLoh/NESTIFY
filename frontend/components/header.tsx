@@ -50,7 +50,7 @@ export default function Header() {
   if (!mounted) return null; 
 
   return (
-    <header className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 py-3 shadow-sm">
+    <header className="sticky top-0 z-[60] bg-white px-4 py-3 shadow-sm flex items-center justify-between">
       <Link href="/" className="flex items-center">
         <Image
           src="/nestify_logo.png"
@@ -135,6 +135,15 @@ export default function Header() {
                   >
                     <Calculator className="h-4 w-4 mr-2" />
                     Finance History
+                  </Link>
+                  {/* Add "Change Password" link */}
+                  <Link
+                    href="/changepw"
+                    className="text-sm hover:bg-gray-100 p-2 rounded flex items-center"
+                    onClick={() => setShowAccountDropdown(false)}
+                  >
+                    <Star className="h-4 w-4 mr-2" /> {/* You can choose another icon */}
+                    Change Password
                   </Link>
                   <hr className="my-1" />
                   <button 

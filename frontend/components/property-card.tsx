@@ -12,6 +12,7 @@ interface PropertyCardProps {
   type: string;
 }
 
+
 export default function PropertyCard({
   id,
   title,
@@ -21,6 +22,10 @@ export default function PropertyCard({
   image_url,
   type,
 }: PropertyCardProps) {
+    // Format price with commas
+    const formattedPrice = new Intl.NumberFormat("en-US", {
+      currency: "SGD",
+    }).format(price);
   return (
     <div className="border rounded-lg overflow-hidden shadow-md bg-white">
       <img src={image_url} alt={title} className="w-full h-48 object-cover" />
@@ -28,7 +33,7 @@ export default function PropertyCard({
         <h2 className="text-xl font-semibold mb-1">{title}</h2>
         <p className="text-sm text-gray-500 mb-1">{location}, {town}</p>
         <p className="text-sm text-gray-500 mb-1">Type: {type}</p>
-        <p className="text-lg font-bold text-blue-600">${price.toLocaleString()}</p>
+        <p className="text-lg font-bold text-blue-600">${formattedPrice}</p>
         <Link href={`/property/${id}`} className="inline-block mt-3 text-sm text-blue-600 hover:underline">
           View Details
         </Link>

@@ -44,6 +44,16 @@ export default function FinanceManagementPage() {
     setShowResults(false);
   };
   
+  const isIncomeCeilingExceeded = () => {
+    const income = Number(monthlyIncome);
+    if (individualRole === "family") {
+      return income > 14000;
+    } else if (individualRole === "single") {
+      return income > 7000;
+    }
+    return false;
+  };
+
   const handleIncomeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMonthlyIncome(e.target.value === "" ? "" : Number(e.target.value));
     setShowResults(false);
