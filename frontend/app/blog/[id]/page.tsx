@@ -9,7 +9,6 @@ import { Blog } from "@/types/Blog";
 export default function BlogDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-
   const searchParams = useSearchParams();
   const editable = searchParams.get("editable") === "true";
 
@@ -19,18 +18,18 @@ export default function BlogDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // For editing
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editType, setEditType] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const [titleError, setTitleError] = useState("");
   const [typeError, setTypeError] = useState("");
   const [descriptionError, setDescriptionError] = useState("");
   const [imageUrlError, setImageUrlError] = useState("");
-
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -51,17 +50,19 @@ export default function BlogDetailPage() {
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch blog.");
-        }
+        if (!response.ok) throw new Error("Failed to fetch blog.");
 
         const blogData = await response.json();
         setBlog(blogData);
-
         setEditTitle(blogData.title || "");
         setEditType(blogData.type || "");
         setEditDescription(blogData.description || "");
         setEditImageUrl(blogData.image_url || "");
+        setImagePreview(
+          blogData.image_url?.startsWith("http")
+            ? blogData.image_url
+            : `http://localhost:5001${blogData.image_url}`
+        );
       } catch (err) {
         setError("Error loading blog data.");
       } finally {
@@ -74,9 +75,7 @@ export default function BlogDetailPage() {
 
   const handleDelete = async () => {
     if (!blog) return;
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this blog? This action cannot be undone."
-    );
+    const confirmed = window.confirm("Are you sure you want to delete this blog?");
     if (!confirmed) return;
 
     try {
@@ -90,15 +89,11 @@ export default function BlogDetailPage() {
         `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         }
       );
 
-      if (!response.ok) {
-        throw new Error("Failed to delete blog.");
-      }
+      if (!response.ok) throw new Error("Failed to delete blog.");
 
       alert("Blog deleted successfully.");
       router.push("/blog");
@@ -110,63 +105,57 @@ export default function BlogDetailPage() {
 
   const handleUpdate = async () => {
     let hasError = false;
-  
-    // Reset errors
     setTitleError("");
     setTypeError("");
     setDescriptionError("");
     setImageUrlError("");
-  
+
     if (!editTitle.trim()) {
       setTitleError("Title is required.");
       hasError = true;
     }
-  
     if (!editType.trim()) {
       setTypeError("Please select a category.");
       hasError = true;
     }
-  
     if (!editDescription.trim()) {
       setDescriptionError("Description is required.");
       hasError = true;
     }
-  
-    if (!editImageUrl.trim()) {
-      setImageUrlError("Image URL is required.");
-      hasError = true;
-    }
-  
+
     if (hasError) return;
-  
+
     try {
       const token = localStorage.getItem("token");
       if (!token) {
         router.push("/login");
         return;
       }
-  
+
+      const formData = new FormData();
+      formData.append("title", editTitle);
+      formData.append("type", editType);
+      formData.append("description", editDescription);
+
+      if (imageFile) {
+        formData.append("image", imageFile); // Backend should expect `image`
+      } else {
+        formData.append("image_url", editImageUrl); // Fallback to URL
+      }
+
       const response = await fetch(
         `http://localhost:5001/api/blogs/${blog.blog_id}`,
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            title: editTitle,
-            type: editType,
-            description: editDescription,
-            image_url: editImageUrl,
-          }),
+          body: formData,
         }
       );
-  
-      if (!response.ok) {
-        throw new Error("Failed to update blog.");
-      }
-  
+
+      if (!response.ok) throw new Error("Failed to update blog.");
+
       const updated = await response.json();
       setBlog(updated);
       setIsEditing(false);
@@ -176,8 +165,14 @@ export default function BlogDetailPage() {
       alert("An error occurred while updating the blog.");
     }
   };
-  
-  
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
 
   if (loading) {
     return <p className="text-center py-10 text-lg">Loading...</p>;
@@ -207,32 +202,27 @@ export default function BlogDetailPage() {
                   {new Date(blog.created_at).toLocaleString()}
                 </p>
               </>
-            ) : editable ? (
+            ) : (
               <div className="mb-2">
-                <label className="block text-sm text-gray-700 font-medium mb-1">Title</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Title
+                </label>
                 <input
                   className="w-full border border-gray-300 rounded px-3 py-2"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                 />
                 {titleError && <p className="text-red-500 text-sm mt-1">{titleError}</p>}
-
               </div>
-            ) : null}
+            )}
           </div>
 
-          {/* Edit and Delete buttons */}
           <div className="space-x-2">
             {editable && (isOwner || isAdmin) && !isEditing && (
-              <Button
-                variant="outline"
-                onClick={() => setIsEditing(true)}
-                className="mr-2"
-              >
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
                 Edit
               </Button>
             )}
-
             {editable && (isOwner || isAdmin) && !isEditing && (
               <Button
                 variant="destructive"
@@ -256,29 +246,40 @@ export default function BlogDetailPage() {
         {/* Image */}
         {!isEditing ? (
           <img
-            src={blog.image_url ?? "/placeholder.jpg"}
-            alt={blog.title ?? "Blog Image"}
-            className="w-full h-56 object-cover rounded mb-6"
+            src={
+              blog.image_url
+                ? blog.image_url.startsWith("http")
+                  ? blog.image_url
+                  : `http://localhost:5001${blog.image_url}`
+                : "/placeholder.jpg"
+            }
+            alt={blog.title ?? "Blog image"}
+            className="w-full h-48 object-cover rounded-t mb-6"
           />
-        ) : editable ? (
+        ) : (
           <div className="mb-6">
-            <label className="block text-sm text-gray-700 font-medium mb-1">Image URL</label>
-            <input
-              className="w-full border border-gray-300 rounded px-3 py-2"
-              value={editImageUrl}
-              onChange={(e) => setEditImageUrl(e.target.value)}
-            />
-            {imageUrlError && <p className="text-red-500 text-sm mt-1">{imageUrlError}</p>}
-
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Upload Image
+            </label>
+            <input type="file" accept="image/*" onChange={handleImageChange} />
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="Preview"
+                className="w-full h-48 object-cover rounded mt-2"
+              />
+            )}
           </div>
-        ) : null}
+        )}
 
         {/* Category */}
         {!isEditing ? (
           <p className="text-sm text-blue-600 font-semibold mb-4">{blog.type}</p>
-        ) : editable ? (
+        ) : (
           <div className="mb-4">
-            <label className="block text-sm text-gray-700 font-medium mb-1">Category</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Category
+            </label>
             <select
               className="w-full border border-gray-300 rounded px-3 py-2"
               value={editType}
@@ -290,29 +291,30 @@ export default function BlogDetailPage() {
               <option value="Neighborhood Guide">Neighborhood Guide</option>
             </select>
             {typeError && <p className="text-red-500 text-sm mt-1">{typeError}</p>}
-
           </div>
-        ) : null}
+        )}
 
         {/* Description */}
         {!isEditing ? (
           <p className="text-base leading-relaxed text-gray-700 whitespace-pre-wrap">
             {blog.description}
           </p>
-        ) : editable ? (
+        ) : (
           <div className="mb-4">
-            <label className="block text-sm text-gray-700 font-medium mb-1">Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Description
+            </label>
             <textarea
               className="w-full border border-gray-300 rounded px-3 py-2 min-h-[80px]"
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
             ></textarea>
-            {descriptionError && <p className="text-red-500 text-sm mt-1">{descriptionError}</p>}
-
+            {descriptionError && (
+              <p className="text-red-500 text-sm mt-1">{descriptionError}</p>
+            )}
           </div>
-        ) : null}
+        )}
 
-        {/* Back Button */}
         {!isEditing && (
           <div className="mt-6">
             <Link href="/blog">
