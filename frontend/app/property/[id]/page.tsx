@@ -70,27 +70,29 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
+  
     if (!token || !userId) {
       router.push("/login");
       return;
     }
-
+  
     const fetchPropertyData = async () => {
       try {
-        const [propertyRes, bookmarkRes] = await Promise.all([
-          fetch(`http://localhost:5000/api/properties/${id}`),
-          fetch(`http://localhost:5000/api/bookmarks/check/${userId}/${id}`, {
+        const [propertyRes, bookmarksRes] = await Promise.all([
+          fetch(`http://localhost:5001/api/properties/${id}`),
+          fetch(`http://localhost:5001/api/bookmarks/${userId}`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
-
+  
         if (!propertyRes.ok) throw new Error("Failed to fetch property.");
         const propertyData = await propertyRes.json();
         setProperty(propertyData);
-
-        if (bookmarkRes.ok) {
-          const bookmarkData = await bookmarkRes.json();
-          setIsBookmarked(bookmarkData.isBookmarked);
+  
+        if (bookmarksRes.ok) {
+          const bookmarks = await bookmarksRes.json();
+          const isMarked = bookmarks.some((b: any) => Number(b.property_id) === Number(id));
+          setIsBookmarked(isMarked);
         }
       } catch (err) {
         setError("Error loading property data.");
@@ -98,9 +100,10 @@ export default function PropertyDetailPage() {
         setLoading(false);
       }
     };
-
+  
     fetchPropertyData();
   }, [id, router]);
+  
 
   async function fetchHawkerCentres() {
     try {
@@ -321,30 +324,45 @@ export default function PropertyDetailPage() {
   const handleBookmark = async () => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
-
-    if (!token || !userId) return router.push("/login");
-
-    if (isBookmarked) {
-      setIsBookmarked(false);
-      const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-      const updated = bookmarks.filter((pid: number) => pid !== Number(id));
-      localStorage.setItem("bookmarkedProperties", JSON.stringify(updated));
-    } else {
-      const res = await fetch("http://localhost:5000/api/bookmarks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ userId, propertyId: id }),
+  
+    if (!token || !userId) {
+      router.push("/login");
+      return;
+    }
+  
+    const url = "http://localhost:5001/api/bookmarks";
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+    const body = JSON.stringify({ userId, propertyId: id });
+  
+    try {
+      const res = await fetch(url, {
+        method: isBookmarked ? "DELETE" : "POST",
+        headers,
+        body,
       });
+  
       if (res.ok) {
-        setIsBookmarked(true);
-        const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
-        if (!bookmarks.includes(Number(id))) {
-          bookmarks.push(Number(id));
-          localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
+        setIsBookmarked(!isBookmarked);
+      } else {
+        const errorData = await res.json();
+        // Gracefully handle the case where it's already bookmarked
+        if (res.status === 409 && errorData.message === "Property already bookmarked") {
+          setIsBookmarked(true);
+        } else {
+          console.error("Bookmark error:", errorData.message);
         }
       }
+    } catch (err) {
+      console.error("Bookmark toggle error:", err);
     }
   };
+  
+  
+  
+  
 
   if (loading) return <p className="text-center py-10 text-lg">Loading...</p>;
   if (error || !property) return <p className="text-red-500 text-center py-10">{error || "Property not found"}</p>;
@@ -361,8 +379,19 @@ export default function PropertyDetailPage() {
       </div>
 
       <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
-        <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover" />
+        <img
+          src={
+            property.image_url
+              ? property.image_url.startsWith("http")
+                ? property.image_url
+                : `http://localhost:5001${property.image_url}`
+              : "/placeholder.jpg"
+          }
+          alt={property.title}
+          className="w-full h-96 object-cover"
+        />
       </div>
+
 
       <div className="grid md:grid-cols-2 gap-6 mb-10">
         <div className="space-y-2">

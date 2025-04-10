@@ -22,13 +22,22 @@ export default function BlogBookmarksPage() {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/blog-bookmarks/${userId}`, {
+      const res = await fetch(`http://localhost:5001/api/blog-bookmarks/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch blog bookmarks");
 
       const data = await res.json();
-      setBlogBookmarks(data);
+
+      // Normalize image_url for consistent rendering
+      const normalized = data.map((b: Blog) => ({
+        ...b,
+        image_url: b.image_url?.startsWith("http")
+          ? b.image_url
+          : `http://localhost:5001${b.image_url}`,
+      }));
+
+      setBlogBookmarks(normalized);
     } catch (err) {
       setError("Failed to load bookmarks.");
       console.error("Error fetching bookmarks:", err);
@@ -43,9 +52,9 @@ export default function BlogBookmarksPage() {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
     if (!token || !userId) return;
-  
+
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -53,15 +62,13 @@ export default function BlogBookmarksPage() {
         },
         body: JSON.stringify({ userId, blogId }),
       });
-  
+
       if (res.status === 409) {
         console.warn("Blog already bookmarked");
         return;
       }
-  
+
       if (!res.ok) throw new Error("Failed to bookmark blog");
-  
-      // Optional: update UI if needed
     } catch (err) {
       console.error("Bookmark failed:", err);
     }
@@ -71,7 +78,7 @@ export default function BlogBookmarksPage() {
     if (!token || !userId) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
+      const res = await fetch("http://localhost:5001/api/blog-bookmarks", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

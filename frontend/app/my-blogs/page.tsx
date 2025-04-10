@@ -38,7 +38,7 @@ export default function MyBlogsPage() {
     const fetchUserBlogs = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:5000/api/blogs/user/${userId}`, {
+        const res = await fetch(`http://localhost:5001/api/blogs/user/${userId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -70,7 +70,7 @@ export default function MyBlogsPage() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/blogs/${selectedBlog.blog_id}`,
+        `http://localhost:5001/api/blogs/${selectedBlog.blog_id}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

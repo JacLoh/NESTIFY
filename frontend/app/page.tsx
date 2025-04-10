@@ -53,7 +53,7 @@ export default function HomePage() {
 
     const fetchProperties = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/properties", {
+        const response = await fetch("http://localhost:5001/api/properties", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
@@ -156,7 +156,7 @@ export default function HomePage() {
             properties.map((property) => {
               const resolvedImageUrl = property.image_url.startsWith("http")
                 ? property.image_url
-                : `http://localhost:5000${property.image_url}`;
+                : `http://localhost:5001${property.image_url}`;
 
               return (
                 <PropertyCard 

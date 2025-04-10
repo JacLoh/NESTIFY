@@ -54,12 +54,16 @@ export default function BlogCard({
     <Link href={`/blog/${blog.id}?editable=true`} className="block h-full">
       <Card className="overflow-hidden h-full flex flex-col transition-shadow hover:shadow-md">
         <div className="relative h-48">
-          <Image
-            src={blog.image_url || "/placeholder.jpg"}
-            alt={blog.title}
-            fill
-            className="object-cover"
-          />
+        <img
+  src={
+    blog.image_url?.startsWith("http")
+      ? blog.image_url
+      : `http://localhost:5001${blog.image_url}`
+  }
+  alt={blog.title}
+  className="w-full h-48 object-cover rounded-t"
+/>
+
           {showBookmarkButton && (
             <Button
               variant="ghost"
