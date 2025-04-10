@@ -6,7 +6,6 @@ import { Blog } from "@/types/Blog";
 import BlogCard from "@/components/blog-card";
 import { Button } from "@/components/ui/button";
 import { Loader2, PlusCircle } from "lucide-react";
-
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -17,7 +16,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
-
 import {
   Dialog,
   DialogContent,
@@ -26,7 +24,6 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -52,6 +49,12 @@ export default function BlogPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [subCategory, setSubCategory] = useState<string>("");
+
+  const [formErrors, setFormErrors] = useState({
+    title: "",
+    type: "",
+    description: "",
+  });
 
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
   const userId = typeof window !== "undefined" ? localStorage.getItem("userId") : null;
@@ -96,10 +99,17 @@ export default function BlogPage() {
     e.preventDefault();
     if (!token || !userId) return;
 
-    if (!title || !type || !description) {
-      alert("Please fill in all required fields.");
+    const errors: any = {};
+    if (!title) errors.title = "Title is required";
+    if (!type) errors.type = "Please select a category";
+    if (!description) errors.description = "Content is required";
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
+
+    setFormErrors({ title: "", type: "", description: "" });
 
     try {
       setSubmitting(true);
@@ -143,7 +153,7 @@ export default function BlogPage() {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
     if (!token || !userId) return;
-  
+
     try {
       const res = await fetch("http://localhost:5000/api/blog-bookmarks", {
         method: "POST",
@@ -153,15 +163,9 @@ export default function BlogPage() {
         },
         body: JSON.stringify({ userId, blogId }),
       });
-  
-      if (res.status === 409) {
-        console.warn("Blog already bookmarked");
-        return;
-      }
-  
+
+      if (res.status === 409) return;
       if (!res.ok) throw new Error("Failed to bookmark blog");
-  
-      // Optional: update UI if needed
     } catch (err) {
       console.error("Bookmark failed:", err);
     }
@@ -174,7 +178,8 @@ export default function BlogPage() {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` },
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ userId, blogId }),
       });
 
@@ -248,9 +253,12 @@ export default function BlogPage() {
                     id="title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    required
                   />
+                  {formErrors.title && (
+                    <p className="text-sm text-red-500">{formErrors.title}</p>
+                  )}
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="type">Category</Label>
                   <select
@@ -258,23 +266,29 @@ export default function BlogPage() {
                     value={type}
                     onChange={(e) => setType(e.target.value)}
                     className="w-full border border-gray-300 rounded p-2"
-                    required
                   >
                     <option value="" disabled>Select a category</option>
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
                     ))}
                   </select>
+                  {formErrors.type && (
+                    <p className="text-sm text-red-500">{formErrors.type}</p>
+                  )}
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="description">Content</Label>
                   <Textarea
                     id="description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    required
                   />
+                  {formErrors.description && (
+                    <p className="text-sm text-red-500">{formErrors.description}</p>
+                  )}
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="imageUrl">Image URL (optional)</Label>
                   <Input
@@ -283,6 +297,7 @@ export default function BlogPage() {
                     onChange={(e) => setImageUrl(e.target.value)}
                   />
                 </div>
+
                 <DialogFooter className="mt-4">
                   <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
                   <Button type="submit" disabled={submitting}>
@@ -327,5 +342,3 @@ export default function BlogPage() {
     </div>
   );
 }
-
-
