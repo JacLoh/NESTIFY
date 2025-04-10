@@ -2,7 +2,7 @@ const pool = require("../config/db");
 
 const addProperty = async (...args) => {
     const [result] = await pool.query(
-        "INSERT INTO properties (title, location, price, description, image_url, type, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO properties (title, location, price, description, image_url, type, latitude, longitude, agent_contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         args
     );
     return result;
@@ -45,7 +45,7 @@ const deleteProperty = async (id) => {
 
 const updatePropertyById = async (id, ...args) => {
     await pool.query(
-        "UPDATE properties SET title=?, location=?, price=?, description=?, image_url=?, type=?, latitude=?, longitude=? WHERE id=?",
+        "UPDATE properties SET title=?, location=?, price=?, description=?, image_url=?, type=?, latitude=?, longitude=?, agent_contact=? WHERE id=?",
         [...args, id]
     );
 };

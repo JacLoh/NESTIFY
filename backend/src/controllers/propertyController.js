@@ -10,19 +10,19 @@ const path = require("path");
 
 module.exports = {
     create: async (req, res) => {
-        const { title, location, price, description, type, latitude, longitude } = req.body;
+        const { title, location, price, description, type, latitude, longitude, agent_contact } = req.body;
         const imageFile = req.file;
-    
+
         if (
             !title || !location || !price || !description || !type ||
-            latitude === undefined || longitude === undefined || !imageFile
+            latitude === undefined || longitude === undefined || !imageFile || !agent_contact
         ) {
-            return res.status(400).json({ message: "All fields including image are required." });
+            return res.status(400).json({ message: "All fields including image and agent contact are required." });
         }
-    
+
         try {
             const imageUrl = `/uploads/${imageFile.filename}`;
-            const result = await createProperty(title, location, price, description, imageUrl, type, latitude, longitude);
+            const result = await createProperty(title, location, price, description, imageUrl, type, latitude, longitude, agent_contact);
             res.status(201).json({ message: "Property added", propertyId: result.insertId });
         } catch (error) {
             res.status(500).json({ message: error.message });
@@ -69,22 +69,22 @@ module.exports = {
 
     update: async (req, res) => {
         try {
-            const { title, location, price, description, type, latitude, longitude } = req.body;
+            const { title, location, price, description, type, latitude, longitude, agent_contact } = req.body;
             const imageFile = req.file;
             const propertyId = req.params.propertyId;
 
             if (
                 !title || !location || !price || !description || !type ||
-                latitude === undefined || longitude === undefined || !imageFile
+                latitude === undefined || longitude === undefined || !imageFile || !agent_contact
             ) {
-                return res.status(400).json({ message: "All fields including image are required." });
+                return res.status(400).json({ message: "All fields including image and agent contact are required." });
             }
-    
+
             const property = await getPropertyDetails(propertyId);
             if (!property) {
                 return res.status(404).json({ message: "Property not found" });
             }
-    
+
             if (property.image_url) {
                 const oldImagePath = path.join(__dirname, "..", "public", property.image_url);
                 if (fs.existsSync(oldImagePath)) {
@@ -93,10 +93,8 @@ module.exports = {
             }
 
             const imageUrl = `/uploads/${imageFile.filename}`;
-    
-            await updateProperty(propertyId, title, location, price, description, imageUrl, type, latitude, longitude);
+            await updateProperty(propertyId, title, location, price, description, imageUrl, type, latitude, longitude, agent_contact);
             res.json({ message: "Property updated" });
-    
         } catch (error) {
             res.status(500).json({ message: error.message });
         }
