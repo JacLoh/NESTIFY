@@ -1,31 +1,22 @@
 const express = require("express");
 const cors = require("cors");
-const bodyParser = require("body-parser");
-const dotenv = require("dotenv");
-const path = require("path");
-
-dotenv.config();
-
+const app = express();
 const authRoutes = require("./routes/authRoutes");
 const propertyRoutes = require("./routes/propertyRoutes");
-const bookmarkRoutes = require("./routes/bookmarkRoutes");
-const uploadRoutes = require("./routes/uploadRoutes"); 
 const blogRoutes = require("./routes/blogRoutes");
-const blogBookmarkRoutes = require("./routes/blogBookmarkRoutes"); // blog
+const bookmarkRoutes = require("./routes/bookmarkRoutes");
 
-const app = express();
-
+// Middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static("public/uploads"));
 
-
-app.use(express.static(path.join(__dirname, "public")));
-
+// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
-app.use("/api/bookmarks", bookmarkRoutes);
-app.use("/api/upload", uploadRoutes); 
 app.use("/api/blogs", blogRoutes);
-app.use("/api/blog-bookmarks", blogBookmarkRoutes); // blog
+app.use("/api/bookmarks", bookmarkRoutes);
 
 module.exports = app;
+
