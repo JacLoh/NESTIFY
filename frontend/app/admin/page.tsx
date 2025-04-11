@@ -14,6 +14,7 @@ interface PropertyInput {
   type: string;
   latitude: number;
   longitude: number;
+  agent_contact: string; 
 }
 
 interface Property extends PropertyInput {
@@ -37,7 +38,9 @@ export default function AdminPage() {
     type: "",
     latitude: 0,
     longitude: 0,
+    agent_contact: "", 
   });
+  
 
   useEffect(() => {
     const r = localStorage.getItem("role");
@@ -87,7 +90,9 @@ export default function AdminPage() {
       propertyFormData.append("type", form.type);
       propertyFormData.append("latitude", form.latitude.toString());
       propertyFormData.append("longitude", form.longitude.toString());
-      propertyFormData.append("image", imageFile); // this must match multer field name
+      propertyFormData.append("image", imageFile); 
+      propertyFormData.append("agent_contact", form.agent_contact); 
+
   
       await axios.post("/properties", propertyFormData, {
         headers: {
@@ -105,7 +110,9 @@ export default function AdminPage() {
         type: "",
         latitude: 0,
         longitude: 0,
+        agent_contact: "", // ✅ reset it
       });
+      
       setImageFile(null);
       setError("");
     } catch (err: any) {
@@ -153,6 +160,16 @@ export default function AdminPage() {
         <input type="text" name="type" value={form.type} onChange={handleChange} placeholder="Type" required className="p-3 border rounded-lg" />
         <input type="number" name="latitude" value={form.latitude || ""} onChange={handleChange} placeholder="Latitude" required className="p-3 border rounded-lg" />
         <input type="number" name="longitude" value={form.longitude || ""} onChange={handleChange} placeholder="Longitude" required className="p-3 border rounded-lg" />
+        <input
+          type="text"
+          name="agent_contact"
+          value={form.agent_contact}
+          onChange={handleChange}
+          placeholder="Agent Contact"
+          required
+          className="p-3 border rounded-lg"
+        />
+
 
         <textarea name="description" value={form.description} onChange={handleChange} placeholder="Description" required className="p-3 border rounded-lg md:col-span-2" />
 

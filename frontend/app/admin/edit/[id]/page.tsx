@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import axios from "../../../lib/axiosInstance";
 
 interface Property {
@@ -14,9 +14,11 @@ interface Property {
   type: string;
   latitude: number;
   longitude: number;
+  agent_contact: string;
 }
 
-export default function EditPropertyPage({ params }: { params: { id: string } }) {
+export default function EditPropertyPage() {
+  const { id } = useParams() as { id: string };
   const router = useRouter();
   const [property, setProperty] = useState<Property | null>(null);
   const [error, setError] = useState<string>("");
@@ -26,7 +28,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
   useEffect(() => {
     const fetchProperty = async () => {
       try {
-        const res = await axios.get<Property>(`/properties/${params.id}`);
+        const res = await axios.get<Property>(`/properties/${id}`);
         setProperty(res.data);
       } catch (err: any) {
         setError("Failed to load property");
@@ -43,7 +45,7 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
     }
 
     fetchProperty();
-  }, [params.id, router]);
+  }, [id, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -71,22 +73,42 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
       formData.append("latitude", property.latitude.toString());
       formData.append("longitude", property.longitude.toString());
       formData.append("description", property.description);
-      if (imageFile) {
-        formData.append("image", imageFile); // assumes backend supports multipart uploads
+      formData.append("agent_contact", property.agent_contact);
+
+      // Handle image (upload new one or fetch existing)
+      let finalImageFile = imageFile;
+
+      if (!finalImageFile && property.imageUrl) {
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5001";
+        const response = await fetch(`${baseUrl}${property.imageUrl}`);
+        if (!response.ok) throw new Error("Failed to fetch existing image from server");
+
+        const blob = await response.blob();
+        const filename = property.imageUrl.split("/").pop() || "fallback.jpg";
+        finalImageFile = new File([blob], filename, { type: blob.type });
       }
 
-      await axios.put(`/properties/${params.id}`, formData, {
+      if (!finalImageFile) {
+        throw new Error("No image file found or loaded.");
+      }
+
+      formData.append("image", finalImageFile);
+
+      await axios.put(`/properties/${id}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       router.push("/admin");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to update property");
+      console.error("Update error:", err);
+      setError(err.response?.data?.message || err.message || "Failed to update property");
       setSaving(false);
     }
   };
 
   if (!property) return <div className="p-8">Loading...</div>;
+
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5001";
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -179,6 +201,18 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
               className="w-full p-3 border border-gray-300 rounded-lg"
             />
           </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Agent Contact</label>
+            <input
+              type="text"
+              name="agent_contact"
+              value={property.agent_contact}
+              onChange={handleChange}
+              required
+              className="w-full p-3 border border-gray-300 rounded-lg"
+            />
+          </div>
         </div>
 
         <div>
@@ -193,10 +227,30 @@ export default function EditPropertyPage({ params }: { params: { id: string } })
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Current Image</label>
-          <img src={property.imageUrl} alt="Current Property" className="h-40 rounded mb-4" />
+        {property.imageUrl && (
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Current Image</label>
+            <img
+              src={`${baseUrl}${property.imageUrl}`}
+              alt="Current Property"
+              crossOrigin="anonymous"
+              className="h-40 rounded object-cover border"
+            />
+          </div>
+        )}
 
+        {imageFile && (
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">New Image Preview</label>
+            <img
+              src={URL.createObjectURL(imageFile)}
+              alt="New Preview"
+              className="h-40 rounded object-cover border"
+            />
+          </div>
+        )}
+
+        <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Upload New Image</label>
           <input
             type="file"
