@@ -15,6 +15,7 @@ const createBlog = async (req, res) => {
     const imageUrl = `/uploads/${imageFile.filename}`;
     const blogId = await blogService.createBlog(userId, title, type, description, imageUrl);
     return res.status(201).json({ blog_id: blogId });
+
   } catch (error) {
     console.error('Error creating blog:', error);
     return res.status(500).json({ message: 'Internal Server Error' });
