@@ -220,7 +220,7 @@ export default function PropertyDetailPage() {
       console.error("Error fetching school zones:", error);
     }
   }
-
+  
   async function fetchBusStopsAndMRT() {
     try {
       const busStopsDatasetId = "d_be2accb464cc5600de937eb9000a0255"; // Bus Stops
@@ -304,7 +304,7 @@ export default function PropertyDetailPage() {
       console.error("Error fetching transport data:", error);
     }
   }
-
+  
   // Fetch amenities
   useEffect(() => {
     if (property) {
@@ -362,7 +362,12 @@ export default function PropertyDetailPage() {
       </div>
 
       <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
-        <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover" />
+      <img
+        src={`http://localhost:5001${property.image_url}`}
+        alt={property.title}
+        className="w-full h-96 object-cover"
+      />
+
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 mb-10">
@@ -451,5 +456,6 @@ export default function PropertyDetailPage() {
         </TabsContent>
       </Tabs>
     </div>
+    
   );
 }
