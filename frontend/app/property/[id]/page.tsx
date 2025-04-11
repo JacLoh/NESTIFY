@@ -35,6 +35,7 @@ interface Property {
   type: string;
   latitude: number;
   longitude: number;
+  agent_contact: string; 
 }
 
 interface Feature {
@@ -70,29 +71,27 @@ export default function PropertyDetailPage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
-  
     if (!token || !userId) {
       router.push("/login");
       return;
     }
-  
+
     const fetchPropertyData = async () => {
       try {
-        const [propertyRes, bookmarksRes] = await Promise.all([
+        const [propertyRes, bookmarkRes] = await Promise.all([
           fetch(`http://localhost:5001/api/properties/${id}`),
-          fetch(`http://localhost:5001/api/bookmarks/${userId}`, {
+          fetch(`http://localhost:5001/api/bookmarks/check/${userId}/${id}`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
-  
+
         if (!propertyRes.ok) throw new Error("Failed to fetch property.");
         const propertyData = await propertyRes.json();
         setProperty(propertyData);
-  
-        if (bookmarksRes.ok) {
-          const bookmarks = await bookmarksRes.json();
-          const isMarked = bookmarks.some((b: any) => Number(b.property_id) === Number(id));
-          setIsBookmarked(isMarked);
+
+        if (bookmarkRes.ok) {
+          const bookmarkData = await bookmarkRes.json();
+          setIsBookmarked(bookmarkData.isBookmarked);
         }
       } catch (err) {
         setError("Error loading property data.");
@@ -100,10 +99,9 @@ export default function PropertyDetailPage() {
         setLoading(false);
       }
     };
-  
+
     fetchPropertyData();
   }, [id, router]);
-  
 
   async function fetchHawkerCentres() {
     try {
@@ -324,45 +322,30 @@ export default function PropertyDetailPage() {
   const handleBookmark = async () => {
     const token = localStorage.getItem("token");
     const userId = localStorage.getItem("userId");
-  
-    if (!token || !userId) {
-      router.push("/login");
-      return;
-    }
-  
-    const url = "http://localhost:5001/api/bookmarks";
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
-    const body = JSON.stringify({ userId, propertyId: id });
-  
-    try {
-      const res = await fetch(url, {
-        method: isBookmarked ? "DELETE" : "POST",
-        headers,
-        body,
+
+    if (!token || !userId) return router.push("/login");
+
+    if (isBookmarked) {
+      setIsBookmarked(false);
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+      const updated = bookmarks.filter((pid: number) => pid !== Number(id));
+      localStorage.setItem("bookmarkedProperties", JSON.stringify(updated));
+    } else {
+      const res = await fetch("http://localhost:5001/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ userId, propertyId: id }),
       });
-  
       if (res.ok) {
-        setIsBookmarked(!isBookmarked);
-      } else {
-        const errorData = await res.json();
-        // Gracefully handle the case where it's already bookmarked
-        if (res.status === 409 && errorData.message === "Property already bookmarked") {
-          setIsBookmarked(true);
-        } else {
-          console.error("Bookmark error:", errorData.message);
+        setIsBookmarked(true);
+        const bookmarks = JSON.parse(localStorage.getItem("bookmarkedProperties") || "[]");
+        if (!bookmarks.includes(Number(id))) {
+          bookmarks.push(Number(id));
+          localStorage.setItem("bookmarkedProperties", JSON.stringify(bookmarks));
         }
       }
-    } catch (err) {
-      console.error("Bookmark toggle error:", err);
     }
   };
-  
-  
-  
-  
 
   if (loading) return <p className="text-center py-10 text-lg">Loading...</p>;
   if (error || !property) return <p className="text-red-500 text-center py-10">{error || "Property not found"}</p>;
@@ -379,31 +362,22 @@ export default function PropertyDetailPage() {
       </div>
 
       <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
-        <img
-          src={
-            property.image_url
-              ? property.image_url.startsWith("http")
-                ? property.image_url
-                : `http://localhost:5001${property.image_url}`
-              : "/placeholder.jpg"
-          }
-          alt={property.title}
-          className="w-full h-96 object-cover"
-        />
+        <img src={property.image_url} alt={property.title} className="w-full h-96 object-cover" />
       </div>
-
 
       <div className="grid md:grid-cols-2 gap-6 mb-10">
         <div className="space-y-2">
           <p><strong>📍 Location:</strong> {property.location}</p>
           <p><strong>🏠 Type:</strong> {property.type}</p>
           <p><strong>💲 Price:</strong> ${property.price.toLocaleString()}</p>
+          <p><strong>📞 Agent Contact:</strong> {property.agent_contact}</p> {/* 👈 Add this line */}
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold mb-2 text-gray-700">Description</h2>
           <p className="text-gray-600 leading-relaxed">{property.description}</p>
         </div>
       </div>
+
 
       <Tabs defaultValue="amenities" className="mb-10">
         <TabsList className="w-full bg-white mb-4">
