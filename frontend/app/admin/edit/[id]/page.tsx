@@ -10,7 +10,7 @@ interface Property {
   location: string;
   price: number;
   description: string;
-  imageUrl: string;
+  image_url: string;
   type: string;
   latitude: number;
   longitude: number;
@@ -18,6 +18,13 @@ interface Property {
 }
 
 export default function EditPropertyPage() {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5001";
+
+  const getFullImageUrl = (imageUrl: string | undefined) => {
+    if (!imageUrl) return "";
+    return imageUrl.startsWith("http") ? imageUrl : `${baseUrl}${imageUrl}`;
+  };
+
   const { id } = useParams() as { id: string };
   const router = useRouter();
   const [property, setProperty] = useState<Property | null>(null);
@@ -75,16 +82,14 @@ export default function EditPropertyPage() {
       formData.append("description", property.description);
       formData.append("agent_contact", property.agent_contact);
 
-      // Handle image (upload new one or fetch existing)
       let finalImageFile = imageFile;
 
-      if (!finalImageFile && property.imageUrl) {
-        const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5001";
-        const response = await fetch(`${baseUrl}${property.imageUrl}`);
+      if (!finalImageFile && property.image_url) {
+        const response = await fetch(getFullImageUrl(property.image_url));
         if (!response.ok) throw new Error("Failed to fetch existing image from server");
 
         const blob = await response.blob();
-        const filename = property.imageUrl.split("/").pop() || "fallback.jpg";
+        const filename = property.image_url.split("/").pop() || "fallback.jpg";
         finalImageFile = new File([blob], filename, { type: blob.type });
       }
 
@@ -107,9 +112,9 @@ export default function EditPropertyPage() {
   };
 
   if (!property) return <div className="p-8">Loading...</div>;
-
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5001";
-
+  console.log("property.imageUrl:", property?.image_url);
+console.log("imageFile:", imageFile);
+console.log("full URL:", getFullImageUrl(property?.image_url));
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-6">
@@ -227,13 +232,12 @@ export default function EditPropertyPage() {
           />
         </div>
 
-        {property.imageUrl && (
+        {!imageFile && property.image_url && (
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">Current Image</label>
             <img
-              src={`${baseUrl}${property.imageUrl}`}
+              src={getFullImageUrl(property.image_url)}
               alt="Current Property"
-              crossOrigin="anonymous"
               className="h-40 rounded object-cover border"
             />
           </div>
