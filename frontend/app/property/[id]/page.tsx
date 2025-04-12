@@ -363,10 +363,15 @@ export default function PropertyDetailPage() {
 
       <div className="w-full mb-6 rounded-xl overflow-hidden shadow-lg">
       <img
-        src={`http://localhost:5001${property.image_url}`}
-        alt={property.title}
-        className="w-full h-96 object-cover"
-      />
+  src={
+    property.image_url.startsWith("http")
+      ? property.image_url
+      : `http://localhost:5001${property.image_url}`
+  }
+  alt={property.title}
+  className="w-full h-96 object-cover"
+/>
+
 
       </div>
 
