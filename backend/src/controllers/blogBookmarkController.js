@@ -22,16 +22,17 @@ const {
   
   // GET /api/blog-bookmarks/:userId
   async function fetchBookmarks(req, res) {
-    const { userId } = req.params;
-    if (req.user.id !== parseInt(userId)) {
-      return res.status(403).json({ message: "Forbidden: Wrong user" });
-    }
     try {
+      const userId = req.params.userId;
+  
+      console.log("Fetching bookmarks for user:", userId); 
+  
       const bookmarks = await fetchUserBlogBookmarks(userId);
+  
       return res.json(bookmarks);
-    } catch (err) {
-      console.error("Error fetching blog bookmarks:", err);
-      return res.status(500).json({ message: err.message });
+    } catch (error) {
+      console.error("Error fetching user bookmarks:", error);
+      return res.status(500).json({ message: "Internal Server Error" });
     }
   }
   

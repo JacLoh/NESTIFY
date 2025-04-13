@@ -90,7 +90,7 @@ export default function AdminPage() {
       propertyFormData.append("type", form.type);
       propertyFormData.append("latitude", form.latitude.toString());
       propertyFormData.append("longitude", form.longitude.toString());
-      propertyFormData.append("image", imageFile); 
+      propertyFormData.append("image", imageFile);
       propertyFormData.append("agent_contact", form.agent_contact); 
 
   
