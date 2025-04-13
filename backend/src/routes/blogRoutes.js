@@ -11,6 +11,5 @@ router.get('/user/:userId', getBlogsByUserId);
 router.get('/:id', getBlogById);
 router.put('/:id', verifyToken, upload.single('image'), updateBlog);
 router.delete('/:id', verifyToken, deleteBlog);
-
 router.delete("/blogs/:id", verifyAdmin, deleteBlog);
 module.exports = router;

@@ -8,8 +8,17 @@ const createBlog = async (req, res) => {
     const userId = req.user.id;
     const imageFile = req.file;
 
-    if (!title || !type || !description || !imageFile) {
-      return res.status(400).json({ message: 'All fields including image are required.' });
+    if (!title) {
+      return res.status(400).json({ message: 'Title is required.' });
+    }
+    if (!type) {
+      return res.status(400).json({ message: 'Type (category) is required.' });
+    }
+    if (!description) {
+      return res.status(400).json({ message: 'Description is required.' });
+    }
+    if (!imageFile) {
+      return res.status(400).json({ message: 'Image is required.' });
     }
 
     const imageUrl = `/uploads/${imageFile.filename}`;
