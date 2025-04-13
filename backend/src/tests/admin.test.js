@@ -37,7 +37,7 @@ describe("Admin Property Routes (Mocked)", () => {
     const res = await request(app)
       .post("/api/properties")
       .set("Authorization", `Bearer ${token}`)
-      .field("title", "") // ❌ missing title
+      .field("title", "") 
       .field("location", "Test Location")
       .field("price", "123456")
       .field("description", "A great property!")
@@ -48,7 +48,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Title is required."); 
   });
   
   it("should not allow admin to add a property when location is missing", async () => {
@@ -66,7 +66,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required.");
+    expect(res.body.message).toContain("Location is required.");
   });
   
   it("should not allow admin to add a property when price is missing", async () => {
@@ -84,7 +84,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Price is required."); 
   });
 
   it("should not allow admin to add a property when description is missing", async () => {
@@ -102,7 +102,24 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Description is required."); 
+  });
+
+  it("should not allow admin to add a property when image is missing", async () => {
+    const res = await request(app)
+      .post("/api/properties")
+      .set("Authorization", `Bearer ${token}`)
+      .field("title", "Test Property")
+      .field("location", "Test Location")
+      .field("price", "123456")
+      .field("description", "Nice place")
+      .field("type", "HDB")
+      .field("latitude", "1.3521")
+      .field("longitude", "103.8198")
+      .field("agent_contact", "98765432");
+  
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toContain("Image is required."); 
   });
 
   it("should not allow admin to add a property when type is missing", async () => {
@@ -120,7 +137,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Type is required."); 
   });
   
   it("should not allow admin to add a property when latitude is missing", async () => {
@@ -138,7 +155,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Latitude is required."); 
   });
 
   
@@ -157,7 +174,7 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Longitude is required."); 
   });
 
   
@@ -176,25 +193,6 @@ describe("Admin Property Routes (Mocked)", () => {
       .attach("image", path.resolve(__dirname, "dummy-image.jpg"));
   
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
+    expect(res.body.message).toContain("Agent contact is required."); 
   });
-
-  
-  it("should not allow admin to add a property when image is missing", async () => {
-    const res = await request(app)
-      .post("/api/properties")
-      .set("Authorization", `Bearer ${token}`)
-      .field("title", "Test Property")
-      .field("location", "Test Location")
-      .field("price", "123456")
-      .field("description", "Nice place")
-      .field("type", "HDB")
-      .field("latitude", "1.3521")
-      .field("longitude", "103.8198")
-      .field("agent_contact", "98765432");
-  
-    expect(res.statusCode).toBe(400);
-    expect(res.body.message).toContain("All fields including image and agent contact are required."); 
-  });
-
 });
