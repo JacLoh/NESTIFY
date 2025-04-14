@@ -44,12 +44,24 @@ export default function BookmarkedPage() {
         });
         if (!res.ok) throw new Error("Failed to fetch property bookmarks");
         const data = await res.json();
-        setPropertyBookmarks(data);
-        localStorage.setItem("bookmarkedProperties", JSON.stringify(data.map((p: Property) => p.id)));
+    
+        // ✅ Normalize image_url here
+        const propertiesWithFullImage = data.map((p: Property) => ({
+          ...p,
+          image_url: p.image_url?.startsWith("http")
+            ? p.image_url
+            : `http://localhost:5001${p.image_url}`,
+        }));
+    
+        setPropertyBookmarks(propertiesWithFullImage);
+        localStorage.setItem(
+          "bookmarkedProperties",
+          JSON.stringify(propertiesWithFullImage.map((p) => p.id))
+        );
       } catch (err) {
         setPropertyError("Failed to load property bookmarks");
       }
-    };
+    };    
 
     fetchPropertyBookmarks();
   }, [router]);
@@ -177,7 +189,13 @@ export default function BookmarkedPage() {
             {propertyBookmarks.map((property) => (
               <div key={property.id} className="border rounded-lg overflow-hidden shadow-md bg-white relative">
                 <Link href={`/property/${property.id}`}>
-                  <img src={property.image_url} alt={property.title} className="w-full h-48 object-cover" />
+                <img
+                  src={property.image_url ?? "/placeholder.jpg"}
+                  alt={property.title}
+                  className="w-full h-48 object-cover"
+                />
+
+
                 </Link>
                 <Button
                   variant="ghost"
@@ -198,8 +216,9 @@ export default function BookmarkedPage() {
                   </p>
                   <p className="text-sm text-gray-500 mb-1">Type: {property.type}</p>
                   <p className="text-lg font-bold text-blue-600 mb-3">
-                    ${property.price.toLocaleString()}
-                  </p>
+  ${Number(property.price).toLocaleString("en-US")}
+</p>
+
                   <Link href={`/property/${property.id}`} className="text-sm text-blue-600 hover:underline">
                     View Details
                   </Link>
