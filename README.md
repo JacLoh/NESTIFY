@@ -65,3 +65,8 @@ To enable chatbot to work,
 1. create a .env.local file in frontend/.env.local
 2. Paste this into the file:
    OPENROUTER_API_KEY= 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
+
+To run the frontend
+
+1. npm install --legacy-peer-deps
+2. npm run dev
