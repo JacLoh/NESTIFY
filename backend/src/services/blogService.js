@@ -28,7 +28,7 @@ async function deleteBlog(blogId) {
 }
 
 async function updateBlog(id, title, type, description, imageUrl) {
-  // call the repository to perform the SQL update
+
   const updated = await blogRepository.updateBlog(
     id,
     title,
@@ -36,7 +36,7 @@ async function updateBlog(id, title, type, description, imageUrl) {
     description,
     imageUrl
   );
-  return updated; // might be null if not found
+  return updated; 
 }
 
 module.exports = {

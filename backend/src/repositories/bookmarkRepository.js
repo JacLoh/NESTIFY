@@ -1,7 +1,7 @@
-// src/repositories/bookmarkRepository.js
+
 const pool = require("../config/db");
 
-// Insert a bookmark
+
 async function addBookmark(userId, propertyId) {
   await pool.query(
     "INSERT INTO bookmarks (user_id, property_id) VALUES (?, ?)",
@@ -9,7 +9,7 @@ async function addBookmark(userId, propertyId) {
   );
 }
 
-// Remove a bookmark
+
 async function removeBookmark(userId, propertyId) {
   await pool.query(
     "DELETE FROM bookmarks WHERE user_id = ? AND property_id = ?",
@@ -17,7 +17,7 @@ async function removeBookmark(userId, propertyId) {
   );
 }
 
-// Get all bookmarks for a user, JOIN on properties.id
+
 async function getBookmarks(userId) {
   const [rows] = await pool.query(`
     SELECT p.*
@@ -28,7 +28,7 @@ async function getBookmarks(userId) {
   return rows;
 }
 
-// Check if it's already bookmarked
+
 async function isBookmarked(userId, propertyId) {
   const [rows] = await pool.query(
     "SELECT * FROM bookmarks WHERE user_id = ? AND property_id = ?",

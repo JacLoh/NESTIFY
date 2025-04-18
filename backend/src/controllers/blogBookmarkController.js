@@ -1,11 +1,11 @@
-// src/controllers/blogBookmarkController.js
+
 const {
     bookmarkBlog,
     unbookmarkBlog,
     fetchUserBlogBookmarks
   } = require("../services/blogBookmarkService");
   
-  // POST /api/blog-bookmarks
+  
   async function bookmark(req, res) {
     const { userId, blogId } = req.body;
     if (req.user.id !== parseInt(userId)) {
@@ -20,7 +20,7 @@ const {
     }
   }
   
-  // GET /api/blog-bookmarks/:userId
+ 
   async function fetchBookmarks(req, res) {
     try {
       const userId = req.params.userId;
@@ -36,7 +36,7 @@ const {
     }
   }
   
-  // DELETE /api/blog-bookmarks
+
   async function deleteBookmark(req, res) {
     const { userId, blogId } = req.body;
     if (req.user.id !== parseInt(userId)) {

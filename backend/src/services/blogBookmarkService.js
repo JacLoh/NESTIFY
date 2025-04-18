@@ -6,7 +6,7 @@ const {
   } = require("../repositories/blogBookmarkRepository");
   
   async function bookmarkBlog(userId, blogId) {
-    // Check if already bookmarked
+
     if (await isBlogBookmarked(userId, blogId)) {
       throw new Error("Blog already bookmarked");
     }

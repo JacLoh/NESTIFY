@@ -7,7 +7,7 @@ async function createBlog({ userId, title, type, description, imageUrl }) {
      VALUES (?, ?, ?, ?, ?)`,
     [userId, title, type, description, imageUrl]
   );
-  return result.insertId; // Newly inserted blog_id
+  return result.insertId; 
 }
 
 async function getAllBlogs() {
@@ -42,7 +42,7 @@ async function deleteBlog(blogId) {
 }
 
 async function updateBlog(blogId, title, type, description, imageUrl) {
-  // 1) run the UPDATE query WITHOUT a 'content' column
+
   await pool.query(
     `UPDATE blogs
      SET title = ?, \`type\` = ?, description = ?, image_url = ?
@@ -50,7 +50,7 @@ async function updateBlog(blogId, title, type, description, imageUrl) {
     [title, type, description, imageUrl, blogId]
   );
 
-  // 2) fetch the updated row
+
   const [rows] = await pool.query(
     `SELECT * FROM blogs WHERE blog_id = ?`,
     [blogId]

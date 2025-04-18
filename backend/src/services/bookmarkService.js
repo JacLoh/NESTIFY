@@ -1,6 +1,6 @@
 const { addBookmark, removeBookmark, getBookmarks, isBookmarked } = require("../repositories/bookmarkRepository");
 
-// Bookmark a property if not already
+
 const bookmarkProperty = async (userId, propertyId) => {
   if (await isBookmarked(userId, propertyId)) {
     throw new Error("Property already bookmarked");
