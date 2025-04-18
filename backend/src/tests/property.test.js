@@ -1,3 +1,4 @@
+
 const request = require("supertest");
 const path = require("path");
 const jwt = require("jsonwebtoken");
@@ -39,8 +40,8 @@ describe("Property API Tests (Mocked)", () => {
 
     expect(res.statusCode).toBe(201);
     expect(res.body).toHaveProperty("propertyId", 123);
+    expect(res.body.message).toBe("Property added successfully");
   });
-
 
   it("should fail when title is missing", async () => {
     const res = await request(app)
@@ -209,5 +210,6 @@ describe("Property API Tests (Mocked)", () => {
       .attach("image", validProperty.image);
 
     expect(res.statusCode).toBe(401);
+    expect(res.body.message).toBe("Authorization token is missing");
   });
 });

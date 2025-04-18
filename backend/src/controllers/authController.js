@@ -15,13 +15,15 @@ const register = async (req, res) => {
 };
 
 const login = async (req, res) => {
-    try {
-        const { email, password } = req.body;
-        const data = await loginUser(email, password);
-        res.json(data);
-    } catch (error) {
-        res.status(401).json({ message: error.message });
-    }
+  try {
+    const { email, password } = req.body;
+    const { token, role } = await loginUser(email, password);
+    return res
+      .status(200)
+      .json({ token, role, message: "Successfully logged in" });
+  } catch (error) {
+    return res.status(401).json({ message: error.message });
+  }
 };
 
 

@@ -26,7 +26,7 @@ module.exports = {
         try {
             const imageUrl = `/uploads/${imageFile.filename}`;
             const result = await createProperty(title, location, price, description, imageUrl, type, latitude, longitude, agent_contact);
-            res.status(201).json({ message: "Property added", propertyId: result.insertId });
+            res.status(201).json({ message: "Property added successfully", propertyId: result.insertId });
         } catch (error) {
             res.status(500).json({ message: error.message });
         }

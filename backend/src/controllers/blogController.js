@@ -23,7 +23,10 @@ const createBlog = async (req, res) => {
 
     const imageUrl = `/uploads/${imageFile.filename}`;
     const blogId = await blogService.createBlog(userId, title, type, description, imageUrl);
-    return res.status(201).json({ blog_id: blogId });
+    return res
+  .status(201)
+  .json({ blog_id: blogId, message: "Blog created successfully" });
+
 
   } catch (error) {
     console.error('Error creating blog:', error);
