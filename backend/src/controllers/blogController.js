@@ -76,7 +76,7 @@ const deleteBlog = async (req, res) => {
       return res.status(404).json({ message: "Blog not found" });
     }
 
-    // 2) Check if this user is the owner or an admin
+
     if (existingBlog.user_id !== req.user.id && req.user.role !== "admin") {
       return res.status(403).json({ message: "Forbidden" });
     }
@@ -108,7 +108,7 @@ const updateBlog = async (req, res) => {
       return res.status(404).json({ message: "Blog not found" });
     }
 
-    // 2) Ownership check
+   
     if (existingBlog.user_id !== req.user.id && req.user.role !== "admin"){
       return res.status(403).json({ message: "Forbidden: Not blog owner" });
     }
