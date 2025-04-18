@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 
 const verifyToken = (req, res, next) => {
     const authHeader = req.headers["authorization"];
-    if (!authHeader) return res.status(401).json({ message: "Access Denied. No token provided." });
+    if (!authHeader) return res.status(401).json({ message: "Authorization token is missing" });
 
     const [bearer, token] = authHeader.split(" ");
     if (bearer !== "Bearer" || !token) {
@@ -18,7 +18,7 @@ const verifyToken = (req, res, next) => {
 
 const verifyAdmin = (req, res, next) => {
     verifyToken(req, res, () => {
-        if (req.user.role !== "admin") {
+        if (!req.user || req.user.role !== "admin") {
             return res.status(403).json({ message: "Access Denied. Admins only." });
         }
         next();
