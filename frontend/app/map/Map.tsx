@@ -47,7 +47,7 @@ export default function Map({
     
     // Initialize the map only if it doesn't exist
     if (!mapInstanceRef.current) {
-      console.log("✅ Initializing Leaflet map...");
+      console.log("Initializing Leaflet map...");
       mapInstanceRef.current = L.map(mapRef.current).setView([center.lat, center.lon], zoom);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
