@@ -70,3 +70,4 @@ To run the frontend
 
 1. npm install --legacy-peer-deps
 2. npm run dev
+3. Visit http://localhost:3000 in browser to view frontend
