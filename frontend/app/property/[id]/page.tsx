@@ -380,7 +380,7 @@ export default function PropertyDetailPage() {
           <p><strong>📍 Location:</strong> {property.location}</p>
           <p><strong>🏠 Type:</strong> {property.type}</p>
           <p><strong>💲 Price:</strong> ${property.price.toLocaleString()}</p>
-          <p><strong>📞 Agent Contact:</strong> {property.agent_contact}</p> {/* 👈 Add this line */}
+          <p><strong>📞 Agent Contact:</strong> {property.agent_contact}</p> 
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold mb-2 text-gray-700">Description</h2>

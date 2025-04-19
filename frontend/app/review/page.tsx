@@ -21,7 +21,7 @@ export default function ReviewsPage() {
   };
 
   const formatDate = (dateString: string | number | Date, p0: string) => {
-    if (!dateString) return "Unknown Date"; // ✅ Handle missing date
+    if (!dateString) return "Unknown Date"; 
     const date = new Date(dateString);
     return isNaN(date.getTime()) ? "Unknown Date" : date.toLocaleDateString();
   };

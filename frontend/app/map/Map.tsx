@@ -99,7 +99,7 @@ export default function Map({
       })
     };
 
-    // ✅ Add property markers and track them
+
     properties.forEach(property => {
       const formattedPrice = new Intl.NumberFormat("en-SG", {
         currency: "SGD",
@@ -140,11 +140,10 @@ export default function Map({
         .addTo(mapInstanceRef.current!)
         .bindPopup(popupContent);
 
-      amenityMarkersRef.current.push(marker); // ✅ Track amenity markers separately
+      amenityMarkersRef.current.push(marker); 
     });
 
     return () => {
-      console.log("🛑 Cleaning up markers...");
       if (mapInstanceRef.current) {
         propertyMarkersRef.current.forEach(marker => mapInstanceRef.current!.removeLayer(marker));
         amenityMarkersRef.current.forEach(marker => mapInstanceRef.current!.removeLayer(marker));

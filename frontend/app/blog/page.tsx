@@ -166,7 +166,6 @@ export default function BlogPage() {
       if (res.status === 409) return; // Already bookmarked
       if (!res.ok) throw new Error("Failed to bookmark blog");
   
-      // ✅ Update UI
       setBookmarkedIds((prev) => [...prev, blogId]);
     } catch (err) {
       console.error("Bookmark failed:", err);
